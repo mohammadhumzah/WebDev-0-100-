@@ -17,7 +17,7 @@ const logoutDiv = document.getElementById('logout')
 signupButt.addEventListener('click', async function(){
     const username = signupEmail.value.trim()
     const password = signupPass.value.trim()
-
+    // Send collected username and password to backend for signing up
     try {
         const response = await axios.post('http://localhost:3000/signup', {username, password})
         alert(response.data.message)
@@ -37,10 +37,11 @@ signinButt.addEventListener('click', async function(){
     try {
         const response = await axios.post('http://localhost:3000/signin', {username,password})
         console.log(response.data)
-
+        // siginbutton pressed makes the sigin and signup forms disappear if successful
         signupOptions.style.display = 'none'
         signinOptions.style.display = 'none'
         
+        //set token from backend in browser storage
         localStorage.setItem("token", response.data.token)
         getUserInformation()
         alert(response.data.message)

@@ -7,6 +7,7 @@ app.use(express.json())
 app.use(express.static(path.join(import.meta.dirname, '../frontend')))
 
 
+
 const users = []
 const JWT_SECRET = 'ssshhh'
 
