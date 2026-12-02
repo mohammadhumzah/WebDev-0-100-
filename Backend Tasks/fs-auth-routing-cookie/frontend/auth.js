@@ -14,7 +14,7 @@ async function refreshCase(){
     try {
         const response = await axios.get('http://localhost:3000/me')
         if(response.status === 200){
-            window.location.href('/userinfo.html')
+            window.location.href = '/userinfo.html'
         }
     } catch (error) {
         console.log(error.response.message)

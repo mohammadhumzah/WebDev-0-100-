@@ -46,7 +46,7 @@ app.post('/signup', function(req,res){
         username:username,
         password: password
     })
-    console.log('users=' , users)
+    console.log('users after signing up=' , users)
 
     res.status(200).json({
         message: 'Signed Up Successfully'
@@ -100,3 +100,4 @@ app.post('/logout', function(req,res){
 app.listen(3000,()=>{
     console.log('app listenin at http://localhost:3000')
 })
+

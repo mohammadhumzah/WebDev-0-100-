@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="/style.css">
+    <title>Your Todos</title>
+</head>
+<body>
+     <div class="container">
+
+        <div class="main">
+            <input id="todo-input" placeholder="Enter your todo" />
+            <button id="add-btn">Add</button>
+
+            <input type="text" id="search-input" placeholder="Search todo">
+            <button id="search-bttn">Search</button>
+            <button id="delete-all">Clear All</button>
+        </div>
+
+        <div>
+            <ul id="todo-items-container">
+            </ul>
+        </div>       
+        
+      </div>
+
+      <div>
+        <button id="logout">Logout</button>
+      </div>
+
+      <script src="/todos.js"></script>
+</body>
+</html>

@@ -44,7 +44,7 @@ app.post('/signup', function(req,res){
         username:username,
         password: password
     })
-    console.log('users=' , users)
+    console.log('users signed up=' , users)
 
     res.status(200).json({
         message: 'Signed Up Successfully'
