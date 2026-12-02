@@ -13,7 +13,9 @@ function addTodoToDom(wholeTodo){
     text.textContent = wholeTodo.description
 
     if(wholeTodo.completed){text.classList.add('done')}
+    
     text.addEventListener('click', async()=>{
+
         const newState = !text.classList.contains('done')
 
         try {
@@ -35,11 +37,13 @@ function addTodoToDom(wholeTodo){
 
         try {
              const response = await axios.delete(`http://localhost:3000/todos/${wholeTodo.id}`)
-             li.remove()
-             alert(`${response.data.message}`)
+             if(response.status === 200){
+                 li.remove()
+                 alert(response.data.message)
+             }
+            
         } 
         catch (error) {
-            console.error(err)
             alert('Could not delete the todo')
         }  
     })
@@ -76,6 +80,47 @@ addBttn.addEventListener('click', async () => {
     }
 })
 
+// function to show the result of the searched todo
+searchBttn.addEventListener('click', async() => {
+    const q = searchInput.value.trim()
+
+    try {
+        const response = await axios.get('http://localhost:3000/todos/search', {params: {q}})     // params: val builds the query string
+
+        todoItemsContainer.innerHTML = ''
+        response.data.forEach(todo => addTodoToDom(todo))               // goes over array of objects and send 1 object at a time to addtodom
+        
+    } catch (error) {
+        console.error(error)
+        alert('Search Failed')
+    }
+    
+
+})
+
+// function to delete all the todos
+delAll.addEventListener('click', async() => {
+
+    try {
+         const response = await axios.delete('http://localhost:3000/todos')
+
+        const items = document.querySelectorAll('li')
+        for(let i of items){
+        i.remove()
+    }
+    todoItemsContainer.innerText = response.data.message
+    setTimeout(() => {
+        todoItemsContainer.innerText = ''
+    }, 1000)
+
+    } 
+    catch (error) {
+        console.error(error)
+        alert('Could not delete all todos')
+    }
+})
+
+
 logoutButt.addEventListener('click', async()=>{
     try {
         const response = await axios.post('http://localhost:3000/logout')
@@ -88,5 +133,7 @@ logoutButt.addEventListener('click', async()=>{
         return
     }
 })
+
+
 
 getAllUserTodos()

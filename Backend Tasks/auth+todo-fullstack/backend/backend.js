@@ -10,7 +10,7 @@ app.use(cookieParser())
 app.use(express.static(path.join(import.meta.dirname, '../frontend')))
 
 const users = []                                // To store user data as [{username: 'humzah', password:123}, {username:'namo, password:bi12}]
-const todos = []                            // That users todos [id: gd4uee, description: 'hey', completed:false]
+let todos = []                            // That users todos [id: gd4uee, description: 'hey', completed:false]
 const JWT_SECRET = 'ssshhh'
 
 // Middleware
@@ -22,6 +22,7 @@ async function auth(req,res,next){
       try {
         const payload = jwt.verify(tok, JWT_SECRET)
         req.user = payload
+        console.log(req.user)
         next()
     } 
     catch (error) {
@@ -86,7 +87,8 @@ app.get('/me', auth, (req,res) => {
     if(!user){
         return res.status(404).json({error: 'user not found'})
     }
-    res.json(todos)
+    const mytodos = todos.filter(t => t.owner === req.user.username)
+    res.json(mytodos)
 })
 
 app.post('/logout', function(req,res){
@@ -94,16 +96,15 @@ app.post('/logout', function(req,res){
     res.status(200).json({message:'Logged Out Successfully'})
 })
 
-// Function to add an todo in be and send response
+// Function to add an todo 
 
-app.post('/todos', function(req,res){
+app.post('/todos', auth, function(req,res){
     const value = req.body.value?.trim()
 
     if(!value){
         return res.status(404).json({error: 'value is required'})
     }
-    const todoItem = {id: crypto.randomUUID(), description:value, completed: false}
-    console.log(todoItem)
+    const todoItem = {id: crypto.randomUUID(), description:value, completed: false, owner:req.user.username }
 
     todos.push(todoItem)
     console.log(todos)
@@ -117,9 +118,10 @@ app.post('/todos', function(req,res){
 
 // Function to delete one todo
 
-app.delete('/todos/:id', (req,res) => {
+app.delete('/todos/:id', auth, (req,res) => {
     const id = req.params.id
-    const index = todos.findIndex(i => i.id === id)
+    const username = req.user.username
+    const index = todos.findIndex(i => i.id === id && i.owner === username)
 
     if(index === -1){
         return res.status(404).json({error: 'couldnt find that todo'})
@@ -137,7 +139,7 @@ app.patch('/todos/:id', (req,res) => {
     
     const todo = todos.find(i => i.id === id)
     if(!todo){
-        return res.status(404).json({error: 'could not find the todo'})
+        return res.status(400).json({error: 'could not find the todo'})
     }
     
     // if description is sent and that needs to be changed
@@ -157,6 +159,26 @@ app.patch('/todos/:id', (req,res) => {
     res.status(200).json({wholeTodo: todo})
 
     
+})
+
+//route for searching a todo
+app.get('/todos/search', auth, (req,res) => {
+    const {q} = req.query
+    const username = req.user.username
+    if(!q){
+        return res.status(400).json({error: 'query parameters missing'})
+    } 
+
+    const todo = todos.filter(t => t.description.toLowerCase().includes(q.toLowerCase()) && t.owner === username)
+    console.log(todo)
+
+    res.status(200).json(todo)
+})
+
+//route for deleting all todos
+app.delete('/todos', (req,res) => {
+    todos = []
+    res.json({message: 'Cleared all successfully'})
 })
 
 
