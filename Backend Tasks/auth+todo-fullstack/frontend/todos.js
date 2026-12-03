@@ -7,7 +7,7 @@ const delAll = document.getElementById('delete-all')
 const logoutButt = document.getElementById('logout')
 const deleteAccButt = document.getElementById('delete-user')
 
-
+// add todos on frontend
 function addTodoToDom(wholeTodo){
     const li = document.createElement('li')
     const text = document.createElement('span')
@@ -53,6 +53,7 @@ function addTodoToDom(wholeTodo){
 
 }
 
+// display all existing user todos
 async function getAllUserTodos(){
     try {
         const response = await axios.get('http://localhost:3000/me')
@@ -63,6 +64,7 @@ async function getAllUserTodos(){
     }
 }
 
+// add todos to frontend
 addBttn.addEventListener('click', async () => {
     const value = inputVal.value
 
@@ -81,7 +83,7 @@ addBttn.addEventListener('click', async () => {
     }
 })
 
-// function to show the result of the searched todo
+//  to show the result of the searched todo
 searchBttn.addEventListener('click', async() => {
     const q = searchInput.value.trim()
 
@@ -99,7 +101,7 @@ searchBttn.addEventListener('click', async() => {
 
 })
 
-// function to delete all the todos
+// to delete all the todos
 delAll.addEventListener('click', async() => {
 
     try {
@@ -121,7 +123,7 @@ delAll.addEventListener('click', async() => {
     }
 })
 
-
+// to log a user out and return to signin-signup-pages
 logoutButt.addEventListener('click', async() => {
     try {
         const response = await axios.post('http://localhost:3000/logout')
@@ -135,6 +137,7 @@ logoutButt.addEventListener('click', async() => {
     }
 })
 
+// to delete a user from database
 deleteAccButt.addEventListener('click', async() => {
     try {
         const response = await axios.delete('http://localhost:3000/deleteacc')

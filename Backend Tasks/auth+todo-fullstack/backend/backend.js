@@ -111,7 +111,7 @@ app.delete('/deleteacc', auth, function(req,res){
 
 })
 
-// Function to add an todo 
+// route to add an todo 
 
 app.post('/todos', auth, function(req,res){
     const value = req.body.value?.trim()
@@ -131,7 +131,7 @@ app.post('/todos', auth, function(req,res){
     })
 })
 
-// Function to delete one todo
+// route to delete one todo
 
 app.delete('/todos/:id', auth, (req,res) => {
     const id = req.params.id
@@ -147,7 +147,7 @@ app.delete('/todos/:id', auth, (req,res) => {
 
 })
 
-//route for updating a todo
+// route for updating a todo
 app.patch('/todos/:id', (req,res) => {
     const id = req.params.id
     const {description,completed} = req.body
@@ -176,7 +176,7 @@ app.patch('/todos/:id', (req,res) => {
     
 })
 
-//route for searching a todo
+// route for searching a todo
 app.get('/todos/search', auth, (req,res) => {
     const {q} = req.query
     const username = req.user.username
@@ -190,7 +190,7 @@ app.get('/todos/search', auth, (req,res) => {
     res.status(200).json(todo)
 })
 
-//route for deleting all todos
+// route for deleting all todos
 app.delete('/todos', (req,res) => {
     todos = []
     res.json({message: 'Cleared all successfully'})
