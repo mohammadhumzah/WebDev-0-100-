@@ -9,7 +9,7 @@ app.use(express.json())
 app.use(cookieParser())
 app.use(express.static(path.join(import.meta.dirname, '../frontend')))
 
-const users = []                                // To store user data as [{username: 'humzah', password:123}, {username:'namo, password:bi12}]
+let users = []                                // To store user data as [{username: 'humzah', password:123}, {username:'namo, password:bi12}]
 let todos = []                            // That users todos [id: gd4uee, description: 'hey', completed:false]
 const JWT_SECRET = 'ssshhh'
 
@@ -96,6 +96,21 @@ app.post('/logout', function(req,res){
     res.status(200).json({message:'Logged Out Successfully'})
 })
 
+app.delete('/deleteacc', auth, function(req,res){
+    const index = users.findIndex(u => u.username === req.user.username)
+    if(index === -1){
+        return res.status(401).json({error: 'user not found'})
+    }
+    res.clearCookie()
+    users.splice(index,1)
+    //also update todos array
+    todos = todos.filter(t => t.owner !== req.user.username)
+    console.log("updated todos are",todos)
+    
+    res.status(200).json({message:'Deleted Account Successfully'})
+
+})
+
 // Function to add an todo 
 
 app.post('/todos', auth, function(req,res){
@@ -180,8 +195,6 @@ app.delete('/todos', (req,res) => {
     todos = []
     res.json({message: 'Cleared all successfully'})
 })
-
-
 
 
 app.listen(3000,()=>{

@@ -5,6 +5,7 @@ const searchBttn = document.getElementById('search-bttn')
 const searchInput = document.getElementById('search-input')
 const delAll = document.getElementById('delete-all')
 const logoutButt = document.getElementById('logout')
+const deleteAccButt = document.getElementById('delete-user')
 
 
 function addTodoToDom(wholeTodo){
@@ -121,7 +122,7 @@ delAll.addEventListener('click', async() => {
 })
 
 
-logoutButt.addEventListener('click', async()=>{
+logoutButt.addEventListener('click', async() => {
     try {
         const response = await axios.post('http://localhost:3000/logout')
         if(response.status === 200){
@@ -134,6 +135,16 @@ logoutButt.addEventListener('click', async()=>{
     }
 })
 
-
+deleteAccButt.addEventListener('click', async() => {
+    try {
+        const response = await axios.delete('http://localhost:3000/deleteacc')
+        if(response.status === 200){
+            alert(response.data.message)
+            window.location.href = '/index.html'
+        }
+    } catch (error) {
+        console.log(error)
+    }
+})
 
 getAllUserTodos()
