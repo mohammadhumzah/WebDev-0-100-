@@ -1,0 +1,224 @@
+body {
+    min-height: 100vh;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 32px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    background-color: #f2efdf;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(38, 38, 31, 0.035) 0,
+        rgba(38, 38, 31, 0.035) 1px,
+        transparent 1px,
+        transparent 4px
+    );
+    color: #26261f;
+    font-family: "Press Start 2P", monospace;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+.container {
+    box-sizing: border-box;
+    width: min(100%, 800px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.main {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 12px;
+    border: 4px solid #26261f;
+    background: #fffdf6;
+    box-shadow:
+        4px 0 #26261f,
+        -4px 0 #26261f,
+        0 4px #26261f,
+        0 -4px #26261f,
+        4px 4px 0 #26261f;
+}
+
+#todo-input,
+#search-input {
+    box-sizing: border-box;
+    min-width: 180px;
+    flex: 1 1 190px;
+    padding: 12px;
+    border: 4px solid #26261f;
+    border-radius: 0;
+    background: #fffdf6;
+    color: #26261f;
+    font: inherit;
+}
+
+#todo-input::placeholder,
+#search-input::placeholder {
+    color: #737265;
+    opacity: 1;
+}
+
+#todo-input:focus,
+#search-input:focus {
+    border-color: #567461;
+    outline: none;
+    box-shadow: 4px 4px 0 #567461;
+}
+
+#add-btn,
+#search-bttn,
+#delete-all,
+#logout,
+#delete-user,
+#todo-items-container li button {
+    box-sizing: border-box;
+    padding: 12px;
+    border: 4px solid #26261f;
+    border-radius: 0;
+    color: #26261f;
+    font: inherit;
+    cursor: pointer;
+    text-shadow: none;
+    box-shadow: 4px 4px 0 #26261f;
+    transition: transform 60ms steps(1), box-shadow 60ms steps(1);
+}
+
+#add-btn {
+    background: #b7c99b;
+}
+
+#search-bttn {
+    background: #eccb72;
+}
+
+#delete-all,
+#todo-items-container li button {
+    background: #d98267;
+}
+
+#logout {
+    background: #e6d9bb;
+}
+
+#delete-user {
+    border-width: 6px;
+    border-color: #26261f;
+    background: #c66f5c;
+}
+
+#add-btn:active,
+#search-bttn:active,
+#delete-all:active,
+#logout:active,
+#delete-user:active,
+#todo-items-container li button:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 #26261f;
+}
+
+#todo-items-container {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#todo-items-container li {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 4px solid #26261f;
+    border-left: 8px solid #d98267;
+    background: #fffdf6;
+    box-shadow: 4px 4px 0 #26261f;
+    transition: transform 80ms steps(1), box-shadow 80ms steps(1);
+}
+
+#todo-items-container li:hover {
+    transform: translateY(-2px);
+    box-shadow: 6px 6px 0 #26261f;
+}
+
+#todo-items-container li:nth-child(4n + 1) {
+    border-left-color: #d98267;
+}
+
+#todo-items-container li:nth-child(4n + 2) {
+    border-left-color: #b7c99b;
+}
+
+#todo-items-container li:nth-child(4n + 3) {
+    border-left-color: #eccb72;
+}
+
+#todo-items-container li:nth-child(4n + 4) {
+    border-left-color: #847c67;
+}
+
+#todo-items-container li:has(.done) {
+    border-left-color: #567461;
+}
+
+#todo-items-container li span {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.done {
+    color: #737265;
+    opacity: 0.65;
+    text-decoration: line-through;
+}
+
+#todo-items-container li button {
+    flex: 0 0 auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 10px;
+}
+
+@media (max-width: 540px) {
+    body {
+        padding: 24px 16px;
+        font-size: 8px;
+    }
+
+    .main {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    #todo-input,
+    #search-input {
+        min-width: 100%;
+        flex-basis: 100%;
+    }
+
+    #add-btn,
+    #search-bttn,
+    #delete-all {
+        flex: 1 1 auto;
+    }
+
+    #todo-items-container li {
+        padding: 10px;
+        gap: 10px;
+    }
+}

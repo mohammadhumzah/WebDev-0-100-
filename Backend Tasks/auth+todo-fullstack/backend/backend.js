@@ -42,16 +42,21 @@ app.post('/signup', (req,res) => {
     if(!username || !password){
         return res.status(401).json({error: 'Invalid username or password'})
     }
+   const user = users.find(u => u.username === username)
+   if(!user){
+        users.push({
+            username:username,
+            password: password
+        })
+        console.log('users array has=' , users)
 
-    users.push({
-        username:username,
-        password: password
-    })
-    console.log('users array has=' , users)
-
-    res.status(200).json({
-        message: 'Signed Up Successfully'
-    })
+        res.status(200).json({
+            message: 'Signed Up Successfully'
+        })
+   }
+   else{
+    return res.status(401).json({error: 'Username already exists'})
+   }
 })
 
 app.post('/signin', function(req,res){
