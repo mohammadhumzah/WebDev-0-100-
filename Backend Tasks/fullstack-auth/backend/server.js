@@ -19,7 +19,7 @@ function auth(req,res,next){
       try {
         const payload = jwt.verify(tok, JWT_SECRET)
         req.user = payload
-        console.log(req.user)
+        console.log("the req.user=",req.user)
         next()
     } 
     catch (error) {
