@@ -1,6 +1,7 @@
 import express from 'express'
 import jwt from  'jsonwebtoken'
 import path from 'path'
+import bcrypt from 'bcrypt'
 
 const app = express()
 app.use(express.json())
@@ -19,7 +20,6 @@ function auth(req,res,next){
       try {
         const payload = jwt.verify(tok, JWT_SECRET)
         req.user = payload
-        console.log("the req.user=",req.user)
         next()
     } 
     catch (error) {
@@ -32,17 +32,18 @@ function auth(req,res,next){
 }
 
 // Controllers
-app.post('/signup', function(req,res){
+app.post('/signup', async function(req,res){
     const username = req.body.username 
     const password = req.body.password 
 
-    if(!username || !password){
+    if(!username || !password || password.length < 6){
         return res.status(404).json({error: 'Invalid username or password'})
     }
-
+    const hashedPW = await bcrypt.hash(password,10)
+    console.log(hashedPW)
     users.push({
         username:username,
-        password: password
+        password: hashedPW
     })
     console.log('users signed up=' , users)
 
@@ -51,30 +52,32 @@ app.post('/signup', function(req,res){
     })
 })
 
-app.post('/signin', function(req,res){
+app.post('/signin', async function(req,res){
     const username = req.body.username
     const password = req.body.password
 
     if(!username || !password){
         return res.status(404).json({error: 'Invalid username or password'})
     }
-
-    const user = users.find(u => u.username === username && u.password === password)
-    if(user){
-        const tok = jwt.sign({username: user.username}, JWT_SECRET)
-
-        res.json({message:'Signed In Successfully',
-            token: tok
-        })
+    const user = users.find(u => u.username === username)
+    if(!user){
+        return res.status(401).json({error:'Invalid username or password'})
     }
-    else{
-        return res.status(404).json({error:'User doesnt exist'})
+    //check if pw is corrrect
+    const ok = await bcrypt.compare(password, user.password)
+    console.log(ok)
+    if(!ok){
+        return res.status(401).json({error:'Invalid username or password'})
     }
+
+    const tok = jwt.sign({username: user.username}, JWT_SECRET)
+
+    res.json({message:'Signed In Successfully',
+            token: tok})
 })
 
 app.get('/me', auth, function (req,res){
     const user = users.find(u => u.username === req.user.username)
-    console.log("user in /me =" , user)
     if(!user){
         return res.status(404).json({error: 'user not found'})
     }

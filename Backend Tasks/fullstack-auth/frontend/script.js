@@ -26,7 +26,7 @@ signupButt.addEventListener('click', async function(){
     } 
     catch (error) {
         console.error(error)
-        alert('Could not Signup')
+        alert(error.response.data.error)
     }
 })
 
