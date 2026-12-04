@@ -2,6 +2,7 @@ const bookmarkURL = document.getElementById('bookmark-url')
 const bookmarkCategory = document.getElementById('bookmark-category')
 const addBttn = document.getElementById('add-bookmark-btn')
 const bookmarkList = document.getElementById('bookmark-list')
+const delAllbttn = document.getElementById('del-all')
 const API_URL = 'http://localhost:3000'
 
 function addBookmarkToDom(wholeBookmark){
@@ -42,5 +43,19 @@ addBttn.addEventListener('click', async ()=>{
     } catch (error) {
         console.error(error)
         alert('Could not add bookmark')
+    }
+})
+
+delAllbttn.addEventListener('click', async ()=>{
+    try {
+        const response = await axios.delete(`${API_URL}/delete`)
+        if(response.status === 200){
+            const items = document.querySelectorAll('li')
+            for(let i = 0 ;i < items.length; i++){
+                items[i].remove()           // can use forEach or can use for let i of items which would give values directly
+            }
+        }
+    } catch (error) {
+        alert('couldnt delete bookmarks')
     }
 })

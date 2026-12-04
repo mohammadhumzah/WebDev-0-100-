@@ -33,4 +33,9 @@ function deleteBookmark(req,res){
 
 }
 
-export {addBookmark,deleteBookmark}
+function deleteAllBookmarks(req,res){
+    bookmarks = []
+    res.status(200).json({message:'Deleted all successfully'})
+}
+
+export {addBookmark,deleteBookmark, deleteAllBookmarks}
