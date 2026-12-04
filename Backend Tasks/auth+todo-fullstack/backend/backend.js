@@ -2,6 +2,7 @@ import express from 'express'
 import cookieParser from 'cookie-parser'
 import jwt from 'jsonwebtoken'
 import path from 'path'
+import bcrypt from 'bcrypt'
 
 const app = express()
 
@@ -10,7 +11,7 @@ app.use(cookieParser())
 app.use(express.static(path.join(import.meta.dirname, '../frontend')))
 
 let users = []                                // To store user data as [{username: 'humzah', password:123}, {username:'namo, password:bi12}]
-let todos = []                            // That users todos [id: gd4uee, description: 'hey', completed:false]
+let todos = []                            // That users todos [id: gd4uee, description: 'hey', completed:false, owner:h]
 const JWT_SECRET = 'ssshhh'
 
 // Middleware
@@ -35,7 +36,7 @@ async function auth(req,res,next){
 }
 
 // Signup and Signin Routes
-app.post('/signup', (req,res) => {
+app.post('/signup', async (req,res) => {
     const username = req.body.username 
     const password = req.body.password 
 
@@ -43,10 +44,14 @@ app.post('/signup', (req,res) => {
         return res.status(401).json({error: 'Invalid username or password'})
     }
    const user = users.find(u => u.username === username)
+   
+   
    if(!user){
+        const hashedPW = await bcrypt.hash(password,10)
+        console.log(hashedPW)
         users.push({
             username:username,
-            password: password
+            password: hashedPW
         })
         console.log('users array has=' , users)
 
@@ -59,7 +64,7 @@ app.post('/signup', (req,res) => {
    }
 })
 
-app.post('/signin', function(req,res){
+app.post('/signin', async function(req,res){
     const username = req.body.username
     const password = req.body.password
 
@@ -67,8 +72,17 @@ app.post('/signin', function(req,res){
         return res.status(401).json({error: 'Invalid username or password'})
     }
 
-    const user = users.find(u => u.username === username && u.password === password)
-    if(user){
+    const user = users.find(u => u.username === username)
+    if(!user){
+        return res.status(401).json({error:'Invalid username or password'})
+    }
+
+    const ok = await bcrypt.compare(password, user.password)
+    console.log(ok)
+    if(!ok){
+        return res.status(401).json({error:'Invalid username or password'})
+    }
+   
         const tok = jwt.sign({username: user.username}, JWT_SECRET, { expiresIn: '15m' })
 
         const cookieOptions = {
@@ -80,10 +94,7 @@ app.post('/signin', function(req,res){
         res.cookie("token", tok, cookieOptions)
         res.status(200).json({message:'Signed In Successfully'
         })
-    }
-    else{
-        return res.status(401).json({error:'User doesnt exist'})
-    }
+   
 })
 
 app.get('/me', auth, (req,res) => {
