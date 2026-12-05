@@ -1,7 +1,306 @@
-.favorite {
-    color: crimson;
+:root {
+    color-scheme: light;
+    font-family: "Arial", "Helvetica Neue", sans-serif;
+    color: #171717;
+    background: #f5f0e5;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    --ink: #171717;
+    --paper: #fffdf7;
+    --yellow: #ffe45e;
+    --blue: #a9d8ec;
+    --coral: #ff927d;
+    --line: 2px solid var(--ink);
 }
 
-.favorite::before {
-    content: "❤️ ";
-} /* add hearts before element
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    padding: clamp(20px, 5vw, 64px) 18px;
+    background-color: #f5f0e5;
+    background-image: radial-gradient(#d7cfbf 0.8px, transparent 0.8px);
+    background-size: 18px 18px;
+}
+
+.container {
+    width: min(100%, 820px);
+    margin: 0 auto;
+}
+
+h1 {
+    display: inline-block;
+    margin: 0 0 28px;
+    padding: 9px 16px 11px;
+    border: var(--line);
+    background: var(--yellow);
+    box-shadow: 4px 4px 0 var(--ink);
+    font-size: clamp(2rem, 6vw, 3.25rem);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+}
+
+.input-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 0.42fr);
+    grid-template-areas:
+        "add-label add-label"
+        "url url"
+        "category category"
+        "add add"
+        "search-label search-label"
+        "search-input search"
+        "update update"
+        ". delete";
+    gap: 12px;
+    padding: clamp(18px, 4vw, 30px);
+    border: 3px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 6px 6px 0 var(--ink);
+}
+
+.input-container::before,
+.input-container::after {
+    padding-bottom: 8px;
+    border-bottom: 1px solid #bdb5a8;
+    color: #5d584f;
+    font-size: 0.76rem;
+    font-weight: 900;
+    letter-spacing: 0.09em;
+}
+
+.input-container::before {
+    grid-area: add-label;
+    content: "SAVE A BOOKMARK";
+}
+
+.input-container::after {
+    grid-area: search-label;
+    margin-top: 10px;
+    content: "FIND OR EDIT";
+}
+
+.input-container input,
+.input-container button {
+    min-width: 0;
+    min-height: 48px;
+    padding: 11px 13px;
+    border: var(--line);
+    border-radius: 0;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.96rem;
+}
+
+.input-container input {
+    background: var(--paper);
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+.input-container input::placeholder {
+    color: #625e55;
+    opacity: 1;
+}
+
+.input-container input:focus-visible,
+.input-container button:focus-visible,
+#bookmark-list button:focus-visible,
+#bookmark-list a:focus-visible {
+    outline: 3px solid #275d9a;
+    outline-offset: 3px;
+}
+
+#add-bookmark-btn,
+#search {
+    background: var(--yellow);
+}
+
+#del-all {
+    grid-area: delete;
+    justify-self: end;
+    min-width: 130px;
+    margin-top: 8px;
+    background: var(--coral);
+}
+
+#bookmark-url {
+    grid-area: url;
+}
+
+#bookmark-category {
+    grid-area: category;
+}
+
+#add-bookmark-btn {
+    grid-area: add;
+}
+
+#search-input {
+    grid-area: search-input;
+    margin-top: 10px;
+}
+
+#search {
+    grid-area: search;
+    margin-top: 10px;
+}
+
+.input-container button {
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    font-weight: 800;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.input-container button:hover,
+#bookmark-list button:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+}
+
+.input-container button:active,
+#bookmark-list button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+#update-bookmark {
+    grid-area: update;
+    margin-top: 8px;
+}
+
+#bookmark-list {
+    display: grid;
+    gap: 12px;
+    margin: 28px 0 20px;
+    padding: 0;
+    list-style-position: inside;
+}
+
+#bookmark-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+    border: var(--line);
+    background: var(--paper);
+    box-shadow: 3px 3px 0 var(--ink);
+    overflow-wrap: anywhere;
+}
+
+#bookmark-list li:nth-child(3n + 1) {
+    background: #fff8cc;
+}
+
+#bookmark-list li:nth-child(3n + 2) {
+    background: #e7f4f8;
+}
+
+#bookmark-list li:nth-child(3n) {
+    background: #ffede7;
+}
+
+#bookmark-list li span {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+#bookmark-list a {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+#bookmark-list a:hover {
+    text-decoration-color: #b94a36;
+}
+
+#bookmark-list .favorite {
+    color: #bd302b;
+    font-weight: 800;
+}
+
+#bookmark-list .favorite a {
+    color: #bd302b;
+}
+
+#bookmark-list button {
+    flex: 0 0 auto;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: var(--line);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 900;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+#bookmark-list button:first-of-type {
+    background: var(--yellow);
+}
+
+#bookmark-list button:last-of-type {
+    background: var(--coral);
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 16px 12px;
+    }
+
+    h1 {
+        margin-bottom: 24px;
+    }
+
+    .input-container {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "add-label"
+            "url"
+            "category"
+            "add"
+            "search-label"
+            "search-input"
+            "search"
+            "update"
+            "delete";
+        padding: 12px;
+    }
+
+    #del-all {
+        justify-self: stretch;
+    }
+
+    #bookmark-list li {
+        flex-wrap: wrap;
+        padding: 12px;
+    }
+
+    #bookmark-list li span {
+        flex-basis: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

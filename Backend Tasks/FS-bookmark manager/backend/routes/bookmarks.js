@@ -53,7 +53,7 @@ function searchBookmark(req,res){
     if(!q){
         return res.status(404).json({error:'Couldnt find that'})
     }
-    const filteredBookmarks = bookmarks.filter(b => b.description.toLowerCase().includes(q.toLowerCase()))
+    const filteredBookmarks = bookmarks.filter(b => b.description.toLowerCase().includes(q.toLowerCase()) || b.category.toLowerCase().includes(q.toLowerCase()))
     console.log('Filtered bookmarks are=', filteredBookmarks)
     res.status(200).json({filteredBookmarks: filteredBookmarks})
 }
@@ -84,6 +84,8 @@ function editBookmark(req,res){
         return res.status(404).json({error:'Enter value to update'})
     }
     bookmark.description = description
+    console.log('edited bookmarks are=', bookmarks)
     res.status(200).json({bookmark})
 }
+
 export {addBookmark,deleteBookmark, deleteAllBookmarks, displayAll, searchBookmark, updateBookmark, editBookmark}

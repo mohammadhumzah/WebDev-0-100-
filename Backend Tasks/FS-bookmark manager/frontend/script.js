@@ -45,7 +45,7 @@ function addBookmarkToDom(wholeBookmark){
             const value = updateBookmarkVal.value 
             const response = await axios.patch(`${API_URL}/bookmarks/update/description/${wholeBookmark.id}`, { description: value })
             if(response.status === 200){
-                text.innerText = response.data.bookmark.description
+                text.innerText = `${response.data.bookmark.description} (${response.data.bookmark.category})`
             }
         } catch (error) {
             alert(error.response?.data?.error)
