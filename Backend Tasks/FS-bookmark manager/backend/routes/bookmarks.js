@@ -30,7 +30,7 @@ function deleteBookmark(req,res){
         return res.status(400)({error:"Bookmark couldnt be deleted"})
     }
     bookmarks.splice(index,1)
-    return res.status(200).json({message:'deleted succesfully'})
+    res.status(200).json({message:'deleted succesfully'})
 
 }
 

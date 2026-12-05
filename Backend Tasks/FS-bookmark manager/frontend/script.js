@@ -10,8 +10,20 @@ const API_URL = 'http://localhost:3000'
 function addBookmarkToDom(wholeBookmark){
     const li = document.createElement('li')
     const text = document.createElement('span')
-    text.textContent = `${wholeBookmark.description} (${wholeBookmark.category})`
 
+    if(isValidUrl(wholeBookmark.description)){
+        const anchor = document.createElement('a')
+        anchor.href = wholeBookmark.description
+        anchor.textContent = `${wholeBookmark.description} (${wholeBookmark.category})`
+        anchor.target = '_blank'
+        anchor.rel = 'noopener'
+        li.appendChild(anchor)
+    }
+    else{
+        text.textContent = `${wholeBookmark.description} (${wholeBookmark.category})`
+        li.append(text)
+    }
+    
     text.addEventListener('click', async()=>{
         const newState = !text.classList.contains('favorite')
 
@@ -28,7 +40,7 @@ function addBookmarkToDom(wholeBookmark){
 
     const delBttn = document.createElement('button')
     delBttn.innerText = 'x'
-    li.append(text,delBttn)
+    li.appendChild(delBttn)
 
     delBttn.addEventListener('click', async() => {
         try {
@@ -86,7 +98,7 @@ async function displayAll(){
         const response = await axios.get(`${API_URL}/bookmarks`)
         if(response.status === 200){
             const allBookmarks = response.data.allBookmarks
-            allBookmarks.forEach(b => addBookmarkToDom(allBookmarks))
+            allBookmarks.forEach(b => addBookmarkToDom(b))
         }
         
     } catch (error) {
@@ -103,7 +115,7 @@ searchButt.addEventListener('click', async()=>{
         })
 
         if(response.status === 200){
-         response.data.filteredBookmarks.forEach(b => addBookmarkToDom(filteredBookmarks))
+         response.data.filteredBookmarks.forEach(b => addBookmarkToDom(b))
         }
     } catch (error) {
         console.error(error)
@@ -112,6 +124,13 @@ searchButt.addEventListener('click', async()=>{
 })
 
 
-
+function isValidUrl(text) {
+    try {
+        const u = new URL(text)
+        return u.protocol === 'http:' || u.protocol === 'https:'
+    } catch {
+        return false
+    }
+}
 
 displayAll()
