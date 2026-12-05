@@ -3,15 +3,33 @@ const bookmarkCategory = document.getElementById('bookmark-category')
 const addBttn = document.getElementById('add-bookmark-btn')
 const bookmarkList = document.getElementById('bookmark-list')
 const delAllbttn = document.getElementById('del-all')
+const searchButt = document.getElementById('search')
+const searchInput = document.getElementById('search-input')
 const API_URL = 'http://localhost:3000'
 
 function addBookmarkToDom(wholeBookmark){
     const li = document.createElement('li')
-    li.innerText = `${wholeBookmark.description} (${wholeBookmark.category})`
+    const text = document.createElement('span')
+    text.textContent = `${wholeBookmark.description} (${wholeBookmark.category})`
+
+    text.addEventListener('click', async()=>{
+        const newState = !text.classList.contains('favorite')
+
+        try {
+            const response = await axios.patch(`${API_URL}/bookmarks/update/${wholeBookmark.id}`, {favorite: newState})
+            text.classList.toggle('favorite', response.data.bookmark.favorite) 
+        } catch (error) {
+            console.error(error)
+            alert('Something went wrong')
+        }
+        
+
+    })
 
     const delBttn = document.createElement('button')
     delBttn.innerText = 'x'
-    li.appendChild(delBttn)
+    li.append(text,delBttn)
+
     delBttn.addEventListener('click', async() => {
         try {
             const response = await axios.delete(`${API_URL}/delete/${wholeBookmark.id}`)
@@ -26,6 +44,7 @@ function addBookmarkToDom(wholeBookmark){
 
     bookmarkList.appendChild(li)
 }
+
 
 addBttn.addEventListener('click', async ()=>{
     const url = bookmarkURL.value.trim()
@@ -46,6 +65,7 @@ addBttn.addEventListener('click', async ()=>{
     }
 })
 
+
 delAllbttn.addEventListener('click', async ()=>{
     try {
         const response = await axios.delete(`${API_URL}/delete`)
@@ -59,3 +79,39 @@ delAllbttn.addEventListener('click', async ()=>{
         alert('couldnt delete bookmarks')
     }
 })
+
+
+async function displayAll(){
+    try {
+        const response = await axios.get(`${API_URL}/bookmarks`)
+        if(response.status === 200){
+            const allBookmarks = response.data.allBookmarks
+            allBookmarks.forEach(b => addBookmarkToDom(allBookmarks))
+        }
+        
+    } catch (error) {
+        console.error('Couldn\'t\' fetch your bookmarks or bookmarks dont exist yet')
+    }
+}
+
+
+searchButt.addEventListener('click', async()=>{
+    try {
+        const searchValue = searchInput.value.trim()
+        const response = await axios.post(`${API_URL}/bookmarks/search`, {params:
+            {q: searchValue}
+        })
+
+        if(response.status === 200){
+         response.data.filteredBookmarks.forEach(b => addBookmarkToDom(filteredBookmarks))
+        }
+    } catch (error) {
+        console.error(error)
+        alert(error.response?.data?.error)
+    }
+})
+
+
+
+
+displayAll()

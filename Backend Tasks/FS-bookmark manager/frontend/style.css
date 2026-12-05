@@ -1,0 +1,7 @@
+.favorite {
+    color: crimson;
+}
+
+.favorite::before {
+    content: "❤️ ";
+} /* add hearts before element
