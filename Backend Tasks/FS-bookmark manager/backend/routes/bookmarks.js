@@ -16,6 +16,7 @@ function addBookmark(req,res){
         favorite: false
     }
     bookmarks.push(newBookmark)
+    console.log('Bookmarks array =', bookmarks)
 
     res.status(201).json({
         message: 'Bookmark Added',
@@ -48,10 +49,12 @@ function displayAll(req,res){
 
 function searchBookmark(req,res){
     const q = req.query.q
+    console.log(q)
     if(!q){
         return res.status(404).json({error:'Couldnt find that'})
     }
-    const filteredBookmarks = bookmarks.filter(b => b.description.toLowerCase().includes(q.lowerCase()))
+    const filteredBookmarks = bookmarks.filter(b => b.description.toLowerCase().includes(q.toLowerCase()))
+    console.log('Filtered bookmarks are=', filteredBookmarks)
     res.status(200).json({filteredBookmarks: filteredBookmarks})
 }
 
@@ -69,4 +72,18 @@ function updateBookmark(req,res){
     
 }
 
-export {addBookmark,deleteBookmark, deleteAllBookmarks, displayAll, searchBookmark, updateBookmark}
+function editBookmark(req,res){
+    const id = req.params.id
+    const description = req.body.description?.trim()
+    if(!description){
+         return res.status(404).json({error:'Enter value to update'})
+    }
+    
+    const bookmark = bookmarks.find(b => b.id === id)
+    if(!bookmark){
+        return res.status(404).json({error:'Enter value to update'})
+    }
+    bookmark.description = description
+    res.status(200).json({bookmark})
+}
+export {addBookmark,deleteBookmark, deleteAllBookmarks, displayAll, searchBookmark, updateBookmark, editBookmark}

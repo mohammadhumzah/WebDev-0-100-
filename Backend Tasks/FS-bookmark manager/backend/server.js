@@ -1,6 +1,6 @@
 import express from 'express'
 import cors from 'cors'
-import {addBookmark, deleteBookmark, deleteAllBookmarks, displayAll, searchBookmark, updateBookmark} from './routes/bookmarks.js'
+import {addBookmark, deleteBookmark, deleteAllBookmarks, displayAll, searchBookmark, updateBookmark, editBookmark} from './routes/bookmarks.js'
 
 const app = express()
 const PORT = 3000
@@ -26,11 +26,16 @@ app.delete('/delete', deleteAllBookmarks)
 
 // Route to search a bookmark
 
-app.post('/bookmarks/search', searchBookmark)
+app.get('/bookmarks/search', searchBookmark)
 
 // Route to fav/unfav a bookmark
 
 app.patch('/bookmarks/update/:id', updateBookmark)
+
+
+// Route to edit bookmark
+
+app.patch('/bookmarks/update/description/:id', editBookmark)
 
 
 
