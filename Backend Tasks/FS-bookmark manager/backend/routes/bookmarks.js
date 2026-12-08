@@ -58,7 +58,7 @@ function searchBookmark(req,res){
     res.status(200).json({filteredBookmarks: filteredBookmarks})
 }
 
-function updateBookmark(){
+function updateBookmark(req,res){
 
      const id = req.params.id
      const favUpdated = req.body.favorite
