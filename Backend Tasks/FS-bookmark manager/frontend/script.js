@@ -32,7 +32,7 @@ function addBookmarkToDom(wholeBookmark){
     favBtn.addEventListener('click', async () => {
         const newState = !text.classList.contains('favorite')
         try {
-            const response = await axios.patch(`${API_URL}/bookmarks/update/${wholeBookmark.id}`, { favorite: newState })
+            const response = await axios.patch(`${API_URL}/bookmarks/${wholeBookmark.id}`, { favorite: newState })
             text.classList.toggle('favorite', response.data.bookmark.favorite)
         } catch (error) {
             console.error(error)
@@ -43,7 +43,7 @@ function addBookmarkToDom(wholeBookmark){
     text.addEventListener('click', async()=>{
         try {
             const value = updateBookmarkVal.value 
-            const response = await axios.patch(`${API_URL}/bookmarks/update/description/${wholeBookmark.id}`, { description: value })
+            const response = await axios.patch(`${API_URL}/bookmarks/${wholeBookmark.id}`, { description: value })
             if(response.status === 200){
                 text.innerText = `${response.data.bookmark.description} (${response.data.bookmark.category})`
             }
@@ -58,7 +58,7 @@ function addBookmarkToDom(wholeBookmark){
 
     delBttn.addEventListener('click', async() => {
         try {
-            const response = await axios.delete(`${API_URL}/delete/${wholeBookmark.id}`)
+            const response = await axios.delete(`${API_URL}/bookmarks/${wholeBookmark.id}`)
             if(response.status === 200){
                 li.remove()
         }
@@ -94,7 +94,7 @@ addBttn.addEventListener('click', async ()=>{
 
 delAllbttn.addEventListener('click', async ()=>{
     try {
-        const response = await axios.delete(`${API_URL}/delete`)
+        const response = await axios.delete(`${API_URL}/bookmarks`)
         if(response.status === 200){
             const items = document.querySelectorAll('li')
             for(let i = 0 ;i < items.length; i++){

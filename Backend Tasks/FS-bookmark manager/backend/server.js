@@ -1,6 +1,6 @@
 import express from 'express'
 import cors from 'cors'
-import {addBookmark, deleteBookmark, deleteAllBookmarks, displayAll, searchBookmark, updateBookmark, editBookmark} from './routes/bookmarks.js'
+import {addBookmark, deleteBookmark, deleteAllBookmarks, displayAll, searchBookmark, updateBookmark} from './routes/bookmarks.js'
 
 const app = express()
 const PORT = 3000
@@ -18,24 +18,43 @@ app.post('/bookmarks', addBookmark)
 
 // Route to delete a bookmark based on id
 
-app.delete('/delete/:id', deleteBookmark)
+app.delete('/bookmarks/:id', deleteBookmark)
 
 // Route to delete all bookmarks
 
-app.delete('/delete', deleteAllBookmarks)
+app.delete('/bookmarks', deleteAllBookmarks)
 
 // Route to search a bookmark
 
 app.get('/bookmarks/search', searchBookmark)
 
-// Route to fav/unfav a bookmark
+// Route to fav/unfavn and update a bookmark
 
-app.patch('/bookmarks/update/:id', updateBookmark)
+app.patch('/bookmarks/:id', updateBookmark)
 
 
-// Route to edit bookmark
 
-app.patch('/bookmarks/update/description/:id', editBookmark)
+// app.patch('/bookmarks/:id', updateBookmark)
+
+/*
+function updateBookmark(){
+
+     const id = req.params.id
+     const favUpdated = req.body.favorite
+     const description = req.body.description?.trim()
+
+     const bookmark = bookmarks.find(b => b.id === id)
+     if(typeof favUpdated === 'boolean'){
+        bookmark.favorite = favUpdated
+     }
+    
+    if (description != undefined){
+         bookmark.description = description
+         console.log('edited bookmarks are=', bookmarks
+    }
+}
+
+*/
 
 
 

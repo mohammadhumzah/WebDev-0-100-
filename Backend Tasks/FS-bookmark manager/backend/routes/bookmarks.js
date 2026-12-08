@@ -58,34 +58,26 @@ function searchBookmark(req,res){
     res.status(200).json({filteredBookmarks: filteredBookmarks})
 }
 
-function updateBookmark(req,res){
-    const id = req.params.id
-    const favUpdated = req.body.favorite
-    const bookmark = bookmarks.find(b => b.id === id)
-    if(!bookmark){
-        return res.status(400).json({error:'Bad Input'})
-    }
-    if(typeof favUpdated === 'boolean'){
+function updateBookmark(){
+
+     const id = req.params.id
+     const favUpdated = req.body.favorite
+     const description = req.body.description?.trim()
+
+     const bookmark = bookmarks.find(b => b.id === id)
+     if(!bookmark){
+        return res.status(404).json('Could not find that')
+     }
+     if(typeof favUpdated === 'boolean'){
         bookmark.favorite = favUpdated
-    }
-    res.status(200).json({bookmark})
+     }
     
+    if (description != undefined){
+         bookmark.description = description
+         console.log('edited bookmarks are=', bookmarks)
+    }
+    return res.status(200).json({bookmark:bookmark})
 }
 
-function editBookmark(req,res){
-    const id = req.params.id
-    const description = req.body.description?.trim()
-    if(!description){
-         return res.status(404).json({error:'Enter value to update'})
-    }
-    
-    const bookmark = bookmarks.find(b => b.id === id)
-    if(!bookmark){
-        return res.status(404).json({error:'Enter value to update'})
-    }
-    bookmark.description = description
-    console.log('edited bookmarks are=', bookmarks)
-    res.status(200).json({bookmark})
-}
 
-export {addBookmark,deleteBookmark, deleteAllBookmarks, displayAll, searchBookmark, updateBookmark, editBookmark}
+export {addBookmark,deleteBookmark, deleteAllBookmarks, displayAll, searchBookmark, updateBookmark}
