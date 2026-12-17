@@ -59,6 +59,43 @@ app.delete('/todos', async (req, res) => {
     }
 })
 
+// app.patch('/todos/:id', async (req,res) => {
+//      const updatedDescription = req.body.description
+//      const updatedCompletion = req.body.completion
+//     try {
+//         const todo = await Todo.findById(req.params.id)
+//         if(!todo){
+//             return res.status(400).json({error:'Could not find todo to be updated'})}
+        
+//         if(updatedDescription !== undefined){
+//             todo.description = updatedDescription
+//         }
+//         if(updatedCompletion !== undefined){
+//             todo.completion = updatedCompletion
+//         }
+//         await todo.save()
+//         return res.status(201).json({updatedTodo: todo})
+       
+//     } catch (error) {
+//         res.status(500).json('couldnt update')
+//     }
+// })
+
+app.patch('/todos', async (req,res) => {
+    const {description,completed} = req.body
+
+    try {
+        const todo = await Todo.findByIdAndUpdate(
+            req.params.id,
+            {description: description, completed: completed},
+            { returnDocument: 'after', runValidators: true }
+        )
+        res.status(201).json(todo)
+    } catch (error) {
+        res.status(500).json({error:'Not updated'})
+    }
+})
+
 
 
 
