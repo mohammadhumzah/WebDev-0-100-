@@ -15,13 +15,21 @@ app.use(cookieParser())
 function auth(req,res,next){
     const token = req.cookies.token
     
-    try {
+    if(token){
+       try {
         const payload = jwt.verify(token, process.env.JWT_SECRET)
+        console.log('req.user has', payload)
+        req.user = payload
+        next()
 
     } catch (error) {
-        
+        return res.status(404).json({error: error.message})
     }
-    
+    }
+
+    else{
+        return res.status(401).json({error: 'Unauthorized'})
+    }   
 }
 
 //signup route
@@ -55,7 +63,6 @@ app.post('/signin', async(req,res) => {
                    }
 
         const token = jwt.sign({username:user.username}, process.env.JWT_SECRET)
-        console.log(token)
         const cookieOptions = {
              secure: true,
              httpOnly: true,
@@ -63,6 +70,7 @@ app.post('/signin', async(req,res) => {
         }
         res.cookie('token', token, cookieOptions)
         res.status(200).json({message:'signed in successfully',
+            token:token
         })
     } 
     catch (error) {
@@ -71,8 +79,23 @@ app.post('/signin', async(req,res) => {
     }
 })
 
-app.get('/me', async(req,res) => {
+// user data return route
+app.get('/me',auth, async(req,res) => {
+        const user = await User.findOne({username: req.user.username})
+        if(!user){
+            return res.status(401).json({ error: 'unauthorized' })
+        }
+        res.status(200).json({
+            username: user.username,
+            password: user.password
+        })
+})
 
+// logout
+
+app.get('/logout', async(req,res) => {
+    res.clearCookie(token)
+    res.status(200).json({message:'logged out successfully'})
 })
 
 
