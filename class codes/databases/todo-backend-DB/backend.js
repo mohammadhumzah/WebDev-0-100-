@@ -18,7 +18,7 @@ app.use(express.json())
 
 
 await db.connect()            // this runs first and calls mongoose.connect, needs await else it will run code below it, app.listen
-                             // which means server will start accepting requests and db would not have connected
+                              // which means server will start accepting requests and db would not have connected
 app.listen(process.env.PORT, () => {
     console.log(`App listenin at http://localhost:${process.env.PORT}` )
 })

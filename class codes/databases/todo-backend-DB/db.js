@@ -17,10 +17,22 @@ export default db
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 /*
 Another way is to use .then
 () => {
-        mongoose.connect('mongodb+srv://admin:QwGsCgPEPEsKYUnA@cluster0.65rrciv.mongodb.net/backend_todos || process.env.MONGO_URL')
+        mongoose.connect('process.env.MONGO_URL')
         .then( () => {console.log('Connected to db')}
         )
 
