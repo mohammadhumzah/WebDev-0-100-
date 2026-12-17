@@ -8,6 +8,7 @@ import Todo from './model_todos.js'
 const app = express()
 app.use(express.json())
 
+
 app.post('/todos', async (req,res) => {
     const description = req.body.description
     const completed = req.body.completed
@@ -59,6 +60,22 @@ app.delete('/todos', async (req, res) => {
     }
 })
 
+app.patch('/todos/:id', async (req,res) => {
+    const {description,completed} = req.body
+
+    try {
+        const todo = await Todo.findByIdAndUpdate(
+            req.params.id,
+            {description: description, completed: completed},
+            { returnDocument: 'after', runValidators: true }
+        )
+        console.log(todo)
+        res.status(201).json(todo)
+    } catch (error) {
+        res.status(500).json({error:'Not updated'})
+    }
+})
+
 // app.patch('/todos/:id', async (req,res) => {
 //      const updatedDescription = req.body.description
 //      const updatedCompletion = req.body.completion
@@ -80,24 +97,6 @@ app.delete('/todos', async (req, res) => {
 //         res.status(500).json('couldnt update')
 //     }
 // })
-
-app.patch('/todos', async (req,res) => {
-    const {description,completed} = req.body
-
-    try {
-        const todo = await Todo.findByIdAndUpdate(
-            req.params.id,
-            {description: description, completed: completed},
-            { returnDocument: 'after', runValidators: true }
-        )
-        res.status(201).json(todo)
-    } catch (error) {
-        res.status(500).json({error:'Not updated'})
-    }
-})
-
-
-
 
 await db()                   // this runs first and calls mongoose.connect, needs await else it will run code below it, app.listen
                               // which means server will start accepting requests and db would not have connected
