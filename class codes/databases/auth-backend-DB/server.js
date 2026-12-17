@@ -62,7 +62,8 @@ app.post('/signin', async(req,res) => {
                     return res.status(401).json({ error: 'Invalid username or password' })
                    }
 
-        const token = jwt.sign({username:user.username}, process.env.JWT_SECRET)
+        const token = jwt.sign({id:user._id}, process.env.JWT_SECRET)
+        console.log('generated token is',token)
         const cookieOptions = {
              secure: true,
              httpOnly: true,
@@ -81,7 +82,7 @@ app.post('/signin', async(req,res) => {
 
 // user data return route
 app.get('/me',auth, async(req,res) => {
-        const user = await User.findOne({username: req.user.username})
+        const user = await User.findById(req.user.id)
         if(!user){
             return res.status(401).json({ error: 'unauthorized' })
         }
