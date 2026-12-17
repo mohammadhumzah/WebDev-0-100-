@@ -34,30 +34,6 @@ app.patch('/bookmarks/:id', updateBookmark)
 
 
 
-// app.patch('/bookmarks/:id', updateBookmark)
-
-/*
-function updateBookmark(){
-
-     const id = req.params.id
-     const favUpdated = req.body.favorite
-     const description = req.body.description?.trim()
-
-     const bookmark = bookmarks.find(b => b.id === id)
-     if(typeof favUpdated === 'boolean'){
-        bookmark.favorite = favUpdated
-     }
-    
-    if (description != undefined){
-         bookmark.description = description
-         console.log('edited bookmarks are=', bookmarks
-    }
-}
-
-*/
-
-
-
 app.listen(PORT,()=>{
     console.log(`App listenin at port http://localhost:${PORT}`)
 })
