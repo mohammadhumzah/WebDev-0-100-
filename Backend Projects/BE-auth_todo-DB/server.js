@@ -83,7 +83,8 @@ app.get('/me',auth, async function(req,res){
         if(!user){
             return res.status(404).json({error:'Doesnt exist'})
         }
-        res.status(200).json({username:user.username})
+        const todos = await Todo.find({userId:req.user.userId})
+        res.status(200).json({todos:todos})
 
     } catch (error) {
         console.error(error.message)
@@ -91,13 +92,64 @@ app.get('/me',auth, async function(req,res){
     }
 })
 
-//Log user out
+// Log user out
 app.get('/logout', async function(req,res){
     res.clearCookie('token')
     res.status(200).json({message:'Logged out successfully'})
 })
 
+// Route to delete user account and todos 
+app.delete('/termination', auth, async function(req,res){
+
+    try {
+        await Todo.deleteMany({userId:req.user.userId})
+        await User.findByIdAndDelete(req.user.userId)
+
+        res.clearCookie('token')
+        res.status(200).json({message:'deleted successfully'})
+    } catch (error) {
+        res.status(500).json({message:'couldnt delete successfully'})
+    }
+})
+
 // Route to create a todo
+app.post('/todos', auth, async function(req,res){
+    const {description} = req.body ?? {}
+    if(!description){
+        return res.status(400).json({error:'Invalid format'})
+    }
+
+    try {
+        const todo = await Todo.create({description: description, userId: req.user.userId})
+        console.log(todo)
+        res.status(201).json(todo)
+
+    } catch (error) {
+        return res.status(500).json({error:'Couldnt do that'})
+    }
+})
+
+// Route to delete a todo based on id
+app.delete('/todos/:id',auth, async function(req,res){
+    try {
+        await Todo.findOneAndDelete({ _id: req.params.id, userId: req.userId })
+        res.status(200).json({message:'deleted successfully'})
+    } catch (error) {
+        console.error(error.message)
+        res.status(500).json('Couldnt delete that')
+    }
+})
+
+// Route to delete all todos
+app.delete('/todos',auth, async function(req,res){
+    try {
+        await Todo.deleteMany({userId:req.user.userId})
+        res.status(200).json({message:'Deleted all successfully'})
+    } catch (error) {
+        console.error(error.message)
+        res.status(500).json({error:'Internal server error'})
+    }
+})
 
 
 
