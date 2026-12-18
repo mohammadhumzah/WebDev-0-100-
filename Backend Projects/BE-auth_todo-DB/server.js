@@ -1,0 +1,124 @@
+import express from 'express'
+import 'dotenv/config'
+import cookieParser from 'cookie-parser'
+import jwt from 'jsonwebtoken'
+
+
+import connectDB from './db.js'
+import User from './user_model.js'
+import Todo from './todo_model.js'
+
+const app = express()
+app.use(express.json())
+app.use(cookieParser())
+
+
+//Middleware to validate the user
+function auth(req,res,next){
+    const token = req.cookies.token
+    if(token){
+        try {
+            const payload = jwt.verify(token, process.env.JWT_SECRET)
+            console.log('Payload has _id:', payload)
+            req.user = payload
+            next()
+        } catch (error) {
+            return res.status(401).json({error: 'Unauthorized'})
+        }
+    }
+    else{
+         return res.status(401).json({error: 'Unauthorized'})
+    } 
+}
+
+// Signup route
+app.post('/signup', async function(req,res){
+    const {username,password} = req.body ?? {}
+    if(typeof username !== 'string' || typeof password !== 'string'){
+        return res.status(400).json({error:'Invalid Format'})
+    }
+
+    try {
+        const user = await User.create({username,password})
+        console.log(user)
+        res.status(201).json(user)
+    } catch (error) {
+        console.error(error.message)
+        res.status(500).json({error:'Could not signup'})
+    }
+
+})
+
+// Signin route
+app.post('/signin', async function(req,res){
+    const{username,password} = req.body ?? {}
+    if(!username || !password){
+        return res.status(400).json({error:'Invalid username or password'})
+    }
+
+    try {
+         const user = await User.findOne({username:username , password:password})
+         if(!user){
+            return res.status(400).json({error:'Invalid username or password'})}
+         
+         const token = jwt.sign({userId:user._id}, process.env.JWT_SECRET)
+         const cookieOptions= {
+            httpOnly: true,
+            secure:true,
+            maxAge: 5 * 60 * 1000
+         }
+         res.cookie("token", token, cookieOptions)
+         res.status(200).json({message: 'Signed in successfully', token: token})
+    } 
+    catch (error) {
+         console.error(error.message)
+         return res.status(500).json({error:'Could not signin'})
+    }
+})
+
+// Get user profile and his todos route
+app.get('/me',auth, async function(req,res){
+    try {
+        const user = await User.findById(req.user.userId)
+        if(!user){
+            return res.status(404).json({error:'Doesnt exist'})
+        }
+        res.status(200).json({username:user.username})
+
+    } catch (error) {
+        console.error(error.message)
+        res.status(500).json({error:'Internal server error'})
+    }
+})
+
+//Log user out
+app.get('/logout', async function(req,res){
+    res.clearCookie('token')
+    res.status(200).json({message:'Logged out successfully'})
+})
+
+// Route to create a todo
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+await connectDB()
+
+console.log('--Now we can start the server--')
+
+app.listen(process.env.PORT, () => {
+    console.log(`Server Listening at http://localhost:${process.env.PORT}`)
+})
