@@ -98,7 +98,7 @@ app.get('/logout', async function(req,res){
     res.status(200).json({message:'Logged out successfully'})
 })
 
-// Route to delete user account and todos 
+// Route to delete user account and his todos 
 app.delete('/termination', auth, async function(req,res){
 
     try {
@@ -151,7 +151,27 @@ app.delete('/todos',auth, async function(req,res){
     }
 })
 
+// Route to update a todo
+app.patch('/todos/:id', auth,async function(req,res) {
+    const {description,completed} = req.body ?? {}
+    if(!description && !completed){
+        return res.status(400).json({error:'Bad input'})
+    }
+    try {
+        const todo = await Todo.findOne({_id:req.params.id, userId:req.user.userId})
+        if (!todo) return res.status(404).json({ error: 'Todo not found' })
 
+        if(description !==undefined) todo.description = description
+        if(completed !== undefined) todo.completed = completed
+        todo.save()
+        res.status(201).json({message:'Updated successfully', updatedTodo: todo})
+    } 
+    catch (error) {
+        console.error(error.message)
+        res.status(500).json({error:'Could not update todo'})
+    }
+    
+})
 
 
 
