@@ -2,6 +2,7 @@ import express from 'express'
 import 'dotenv/config'
 import cookieParser from 'cookie-parser'
 import jwt from 'jsonwebtoken'
+import bcrypt from 'bcrypt'
 
 
 import connectDB from './db.js'
@@ -39,7 +40,8 @@ app.post('/signup', async function(req,res){
     }
 
     try {
-        const user = await User.create({username,password})
+        const hashedPw = await bcrypt.hash(password, 10)
+        const user = await User.create({username,password:hashedPw})
         console.log(user)
         res.status(201).json(user)
     } catch (error) {
@@ -57,9 +59,14 @@ app.post('/signin', async function(req,res){
     }
 
     try {
-         const user = await User.findOne({username:username , password:password})
+         const user = await User.findOne({username:username})
          if(!user){
             return res.status(400).json({error:'Invalid username or password'})}
+            
+         const isOk = await bcrypt.compare(password, user.password)
+         if(!isOk){
+            return res.status(400).json({error:'Invalid username or password'})
+         }
          
          const token = jwt.sign({userId:user._id}, process.env.JWT_SECRET)
          const cookieOptions= {
@@ -172,17 +179,6 @@ app.patch('/todos/:id', auth,async function(req,res) {
     }
     
 })
-
-
-
-
-
-
-
-
-
-
-
 
 
 
