@@ -40,8 +40,7 @@ app.post('/signup', async function(req,res){
     }
 
     try {
-        const hashedPw = await bcrypt.hash(password, 10)
-        const user = await User.create({username,password:hashedPw})
+        const user = await User.create({username,password})
         console.log(user)
         res.status(201).json(user)
     } catch (error) {
@@ -62,7 +61,7 @@ app.post('/signin', async function(req,res){
          const user = await User.findOne({username:username})
          if(!user){
             return res.status(400).json({error:'Invalid username or password'})}
-            
+
          const isOk = await bcrypt.compare(password, user.password)
          if(!isOk){
             return res.status(400).json({error:'Invalid username or password'})
