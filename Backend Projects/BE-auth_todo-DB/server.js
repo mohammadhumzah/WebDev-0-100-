@@ -39,14 +39,20 @@ app.post('/signup', async function(req,res){
         return res.status(400).json({error:'Invalid Format'})
     }
 
-    try {
+    const user = await User.findOne({username:username})
+    if(!user){
+        try {
         const user = await User.create({username,password})
-        console.log(user)
         res.status(201).json(user)
     } catch (error) {
         console.error(error.message)
         res.status(500).json({error:'Could not signup'})
     }
+    }
+    else{
+        res.status(400).json({error:'Username already taken'})
+    }
+    
 
 })
 
@@ -178,8 +184,6 @@ app.patch('/todos/:id', auth,async function(req,res) {
     }
     
 })
-
-
 
 
 await connectDB()
