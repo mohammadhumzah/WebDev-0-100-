@@ -57,7 +57,7 @@ app.post('/signup', async function(req,res){
         return res.status(400).json({error:zodResponse.error})
     }
     // Guaranteed correct format of data
-    const {username,password} = req.body 
+    const {username,password} = zodResponse.data 
 
     const user = await User.findOne({username:username})
     if(!user){
@@ -78,8 +78,6 @@ app.post('/signup', async function(req,res){
 
 // Signin route
 app.post('/signin', async function(req,res){
-    const{username,password} = req.body ?? {}
-   
      const requiredBody = z.object({
                 username: z.string().min(8),
                 password: z.string()
@@ -89,6 +87,8 @@ app.post('/signin', async function(req,res){
     if(zodResponse.success === false){
         return res.status(400).json({error:zodResponse.error})
     }
+
+     const{username,password} = zodResponse.data
 
     try {
          const user = await User.findOne({username:username})
@@ -163,14 +163,16 @@ app.post('/todos', async function(req,res){
         return res.status(400).json({error:'Bad Input'})
     }
 
-    const description = req.body
+    const {description} = zodResponse.data
+    console.log(description)
+
     try {
         const todo = await Todo.create({description: description, userId: req.user.userId})
         console.log(todo)
         res.status(201).json(todo)
 
     } catch (error) {
-        return res.status(500).json({error:'Couldnt do that'})
+        return res.status(500).json({error:error.message})
     }
 })
 
@@ -198,10 +200,22 @@ app.delete('/todos', async function(req,res){
 
 // Route to update a todo
 app.patch('/todos/:id', async function(req,res) {
-    const {description,completed} = req.body ?? {}
-    if(description === undefined && completed === undefined){
-        return res.status(400).json({error:'Bad input'})
-    }
+    
+    const updateTodoSchema = z.object({
+                description: z.string().trim().min(1).optional(),
+                completed: z.boolean().optional()
+                }).refine(
+                            (data) => data.description !== undefined || data.completed !== undefined,
+                            { message: 'Provide at least one field to update' }
+                        );
+
+    const result = updateTodoSchema.safeParse(req.body);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues });
+        }
+    
+    
+    const{description,completed} = result.data
     try {
         const todo = await Todo.findOne({_id:req.params.id, userId:req.user.userId})
         if (!todo) return res.status(404).json({ error: 'Todo not found' })
