@@ -42,7 +42,8 @@ function addBookmarkToDom(wholeBookmark){
 
     text.addEventListener('click', async()=>{
         try {
-            const value = updateBookmarkVal.value 
+            const value = updateBookmarkVal.value
+            if(!value)return 
             const response = await axios.patch(`${API_URL}/bookmarks/${wholeBookmark.id}`, { description: value })
             if(response.status === 200){
                 text.innerText = `${response.data.bookmark.description} (${response.data.bookmark.category})`

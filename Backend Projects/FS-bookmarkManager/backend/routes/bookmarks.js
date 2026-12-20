@@ -72,7 +72,7 @@ function updateBookmark(req,res){
         bookmark.favorite = favUpdated
      }
     
-    if (description != undefined){
+    if (description){
          bookmark.description = description
          console.log('edited bookmarks are=', bookmarks)
     }
