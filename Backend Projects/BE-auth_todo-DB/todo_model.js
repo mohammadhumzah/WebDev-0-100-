@@ -1,9 +1,11 @@
-import mongoose from "mongoose";    
+import mongoose from "mongoose"; 
+
+const objectId = mongoose.Schema.Types.ObjectId
 
 const todoSchema = new mongoose.Schema(                 //mongoose.schema(fields,options)
 
     {description: {type: String, required: true}, completed: {type: Boolean, default: false},       
-    userId: {type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true}}, 
+    userId: {type: objectId, ref: 'User', required: true}}, 
     
     {timestamps:true, versionKey:false}
 )
