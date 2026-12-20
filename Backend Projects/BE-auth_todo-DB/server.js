@@ -48,13 +48,13 @@ app.post('/signup', async function(req,res){
 
     */
     const requiredBody = z.object({
-                username: z.string().min(8),
-                password: z.string()
+                username: z.string().min(8, 'Too small email'),
+                password: z.string().min(3,'too small password')
     })
 
     const zodResponse = requiredBody.safeParse(req.body)
     if(zodResponse.success === false){
-        return res.status(400).json({error:zodResponse.error})
+        return res.status(400).json({issues:zodResponse.error.issues[0].message})
     }
     // Guaranteed correct format of data
     const {username,password} = zodResponse.data 
