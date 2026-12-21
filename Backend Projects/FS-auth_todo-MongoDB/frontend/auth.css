@@ -1,0 +1,135 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+body:has(#signin),
+body:has(#signup) {
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    background: #f4f6f8;
+    color: #212529;
+    font-family: "Press Start 2P", monospace;
+    font-size: 9px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+.sec-main,
+.main:has(#signup) {
+    box-sizing: border-box;
+    width: min(100%, 380px);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: #fff;
+    border: 4px solid #212529;
+    box-shadow:
+        4px 0 #212529,
+        -4px 0 #212529,
+        0 4px #212529,
+        0 -4px #212529,
+        4px 4px #212529,
+        -4px 4px #212529,
+        4px -4px #212529,
+        -4px -4px #212529,
+        8px 8px 0 #212529;
+}
+
+#signin,
+#sip,
+#signup,
+#sup {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 14px 12px;
+    border: 4px solid #212529;
+    border-radius: 0;
+    background: #fff;
+    color: #212529;
+    font: inherit;
+    font-size: 9px;
+    box-shadow: 4px 4px 0 #212529;
+}
+
+#signin::placeholder,
+#sip::placeholder,
+#signup::placeholder,
+#sup::placeholder {
+    color: #777;
+    opacity: 1;
+}
+
+#signin:focus,
+#sip:focus,
+#signup:focus,
+#sup:focus {
+    border-color: #209cee;
+    outline: none;
+}
+
+#signin-butt,
+#signup-butt {
+    padding: 14px 12px;
+    border: 4px solid #212529;
+    border-radius: 0;
+    color: #212529;
+    font: inherit;
+    font-size: 9px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #212529;
+    transition: transform 60ms steps(1), box-shadow 60ms steps(1);
+}
+
+#signin-butt {
+    background: #209cee;
+}
+
+#signup-butt {
+    background: #92cc41;
+}
+
+#signin-butt:active,
+#signup-butt:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 #212529;
+}
+
+body:has(#signin) a {
+    color: #209cee;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+body:has(#signin) a:hover {
+    color: #e76e55;
+}
+
+@media (max-width: 420px) {
+    body:has(#signin),
+    body:has(#signup) {
+        padding: 20px;
+        font-size: 8px;
+    }
+
+    .sec-main,
+    .main:has(#signup) {
+        padding: 22px 18px;
+        gap: 16px;
+    }
+
+    #signin,
+    #sip,
+    #signup,
+    #sup,
+    #signin-butt,
+    #signup-butt {
+        font-size: 8px;
+    }
+}

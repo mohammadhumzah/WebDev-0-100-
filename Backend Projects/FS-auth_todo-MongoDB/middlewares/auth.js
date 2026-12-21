@@ -1,6 +1,9 @@
 //Middleware to validate the user
+import jwt from 'jsonwebtoken'
+
 function auth(req,res,next){
     const token = req.cookies.token
+    console.log(token)
     if(token){
         try {
             const payload = jwt.verify(token, process.env.JWT_SECRET)
@@ -8,11 +11,13 @@ function auth(req,res,next){
             req.user = payload
             next()
         } catch (error) {
-            return res.status(401).json({error: 'Unauthorized'})
+            console.log('JWT error:', error.message)
+            return res.status(401).json({error: error.message})
         }
     }
     else{
-         return res.status(401).json({error: 'Unauthorized'})
+        console.log('JWT error:', error.message)
+         return res.status(401).json({error: error.message})
     } 
 }
 

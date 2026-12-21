@@ -4,6 +4,8 @@ import cookieParser from 'cookie-parser'
 import jwt from 'jsonwebtoken'
 import bcrypt from 'bcrypt'
 import z from 'zod'
+import cors from 'cors'
+import path from 'path'
 
 import connectDB from './utils/db.js'
 import User from './models/user_model.js'
@@ -14,6 +16,10 @@ const app = express()
 app.use(express.json())
 app.use(cookieParser())
 app.use('/todos',auth)
+
+//Serve frontend from backend
+app.use(express.static(path.join(import.meta.dirname, './frontend')))
+console.log(path.join(import.meta.dirname, './frontend'))
 
 
 // Signup route
@@ -46,7 +52,7 @@ app.post('/signup', async function(req,res){
     if(!user){
         try {
         const user = await User.create({username,password})
-        res.status(201).json(user)
+        res.status(201).json({message:'Signed up successfully', user})
     } catch (error) {
         console.error(error.message)
         res.status(500).json({error:'Could not signup'})
@@ -90,7 +96,7 @@ app.post('/signin', async function(req,res){
             maxAge: 5 * 60 * 1000
          }
          res.cookie("token", token, cookieOptions)
-         res.status(200).json({message: 'Signed in successfully', token: token})
+         res.status(200).json({message: 'Signed in successfully'})
     } 
     catch (error) {
          console.error(error.message)
@@ -106,7 +112,7 @@ app.get('/me',auth, async function(req,res){
             return res.status(404).json({error:'Doesnt exist'})
         }
         const todos = await Todo.find({userId:req.user.userId})
-        res.status(200).json({todos:todos})
+        res.status(200).json(todos)
 
     } catch (error) {
         console.error(error.message)
@@ -115,7 +121,7 @@ app.get('/me',auth, async function(req,res){
 })
 
 // Log user out
-app.get('/logout',auth, async function(req,res){
+app.post('/logout',auth, async function(req,res){
     res.clearCookie('token')
     res.status(200).json({message:'Logged out successfully'})
 })
@@ -130,7 +136,7 @@ app.delete('/termination', auth, async function(req,res){
         res.clearCookie('token')
         res.status(200).json({message:'deleted successfully'})
     } catch (error) {
-        res.status(500).json({message:'couldnt delete successfully'})
+        res.status(500).json(error.message)
     }
 })
 
@@ -165,8 +171,8 @@ app.delete('/todos/:id', async function(req,res){
         await Todo.findOneAndDelete({ _id: req.params.id, userId: req.user.userId })
         res.status(200).json({message:'deleted successfully'})
     } catch (error) {
-        console.error(error.message)
-        res.status(500).json('Couldnt delete that')
+        console.log(error.message)
+        res.status(500).json(error.message)
     }
 })
 
@@ -206,7 +212,7 @@ app.patch('/todos/:id', async function(req,res) {
         if(description !==undefined) todo.description = description
         if(completed !== undefined) todo.completed = completed
         await todo.save()
-        res.status(201).json({message:'Updated successfully', updatedTodo: todo})
+        res.status(200).json({message:'Updated successfully', updatedTodo: todo})
     } 
     catch (error) {
         console.error(error.message)
