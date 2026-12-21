@@ -5,33 +5,16 @@ import jwt from 'jsonwebtoken'
 import bcrypt from 'bcrypt'
 import z from 'zod'
 
-import connectDB from './db.js'
-import User from './user_model.js'
-import Todo from './todo_model.js'
+import connectDB from './utils/db.js'
+import User from './models/user_model.js'
+import Todo from './models/todo_model.js'
+import { auth } from './middlewares/auth.js'
 
 const app = express() 
 app.use(express.json())
 app.use(cookieParser())
 app.use('/todos',auth)
 
-
-//Middleware to validate the user
-function auth(req,res,next){
-    const token = req.cookies.token
-    if(token){
-        try {
-            const payload = jwt.verify(token, process.env.JWT_SECRET)
-            console.log('Payload has _id:', payload)
-            req.user = payload
-            next()
-        } catch (error) {
-            return res.status(401).json({error: 'Unauthorized'})
-        }
-    }
-    else{
-         return res.status(401).json({error: 'Unauthorized'})
-    } 
-}
 
 // Signup route
 app.post('/signup', async function(req,res){
