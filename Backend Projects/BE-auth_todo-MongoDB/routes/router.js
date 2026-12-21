@@ -13,60 +13,60 @@ const router = express.Router()
 router.use('/todos',auth)
 
 //Signup route
-router.post('/register', async function(req,res){
+router.post('/register', async function (req, res) {
+  const requiredBody = z.object({
+    username: z.string().min(8, 'Too small email'),
+    password: z.string().min(3, 'too small password'),
+  });
 
-    /* Input Validation using Zod
-    */
-    const requiredBody = z.object({
-                username: z.string().min(8, 'Too small email'),
-                password: z.string().min(3,'too small password')
-    })
+  const zodResponse = requiredBody.safeParse(req.body);
+  if (zodResponse.success === false) {
+    return res.status(400).json({ issues: zodResponse.error.issues[0].message });
+  }
 
-    const zodResponse = requiredBody.safeParse(req.body)
-    if(zodResponse.success === false){
-        return res.status(400).json({issues:zodResponse.error.issues[0].message})
+  const { username, password } = zodResponse.data;
+
+  try {
+    const existingUser = await User.findOne({ username });
+    if (existingUser) {
+      return res.status(409).json({ error: 'User already exists' });
     }
-    // Guaranteed correct format of data
-    const {username,password} = zodResponse.data 
 
-    const user = await User.findOne({username:username})
-    if(!user){
-        try {
-        // create verification token
-        const verificationToken = crypto.randomBytes(16).toString('hex')
-        const user = await User.create({username,password, verificationToken: verificationToken, expiresIn:Date.now() + 15 * 60 *1000,})
-        console.log(user)
+    const verificationToken = crypto.randomBytes(16).toString('hex');
 
-        // send this verification TOKEN with help of node mailer
-        const transport = nodemailer.createTransport({
-                             host: process.env.MAILTRAP_HOST,
-                             port: process.env.MAILTRAP_PORT,
-                             secure:false,
-                            auth: {
-                            user: process.env.MAILTRAP_USERNAME,
-                            pass: process.env.MAILTRAP_PASSWORD
-                            }
-                        });
-        
-        const mailOptions = {
-                            from: "anything@fake.com",
-                            to: user.username,
-                            subject: "Verification token for your account creation",
-                            text: `please click on the link http://localhost:3000/todo-app/api/verify?verificationtoken=${verificationToken} `
-                            }
-        await transport.sendMail(mailOptions)
-        res.status(201).json({message:'Please check your email'})
-    } catch (error) {
-        console.error(error.message)
-        res.status(500).json({error:'Could not signup'})
-    }
-    }
-    else{
-        res.status(400).json({error:'Username already taken'})
-    }
-    
+    const user = await User.create({
+      username,
+      password: password,
+      verificationToken,
+      expiresIn: Date.now() + 15 * 60 * 1000,
+    });
+    console.log(user);
 
-})
+    const transport = nodemailer.createTransport({
+      host: process.env.MAILTRAP_HOST,
+      port: process.env.MAILTRAP_PORT,
+      secure: false,
+      auth: {
+        user: process.env.MAILTRAP_USERNAME,
+        pass: process.env.MAILTRAP_PASSWORD,
+      },
+    });
+
+    const mailOptions = {
+      from: 'anything@fake.com',
+      to: user.username,
+      subject: 'Verification token for your account creation',
+      text: `please click on the link http://localhost:3000/todo-app/api/verify?verificationtoken=${verificationToken}`,
+    };
+
+    await transport.sendMail(mailOptions);
+    res.status(201).json({ message: 'Please check your email' });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({ error: 'Could not signup' });
+  }
+});
+
 
 router.get('/verify', async function (req,res){
     const verificationToken = req.query.verificationtoken
@@ -90,6 +90,7 @@ router.get('/verify', async function (req,res){
 
    
 })
+
 //Signin route
 router.post('/signin', async function(req,res){
      const requiredBody = z.object({
@@ -244,6 +245,86 @@ router.patch('/todos/:id', async function(req,res) {
         res.status(500).json({error:'Could not update todo'})
     }
     
+})
+
+// Route for forgot password
+router.post('/forgot', async function(req,res){
+    const {username} = req.body
+    if(!username){
+        return res.status(400).json({error:'bad input'})
+    }
+
+    try {
+        const user = await User.findOne({username:username})
+        if(!user){
+            return res.status(404).json({error:'user doesnt exist'})
+        }
+
+        const resetPasswordToken = crypto.randomBytes(16).toString('hex')
+        user.resetPasswordToken = resetPasswordToken
+        user.resetPasswordExpiry = Date.now() + 5 * 60 * 1000
+        await user.save() 
+
+        const transport = nodemailer.createTransport({
+            host: process.env.MAILTRAP_HOST,
+            port: process.env.MAILTRAP_PORT,
+            secure: false,
+            auth: {
+            user: process.env.MAILTRAP_USERNAME,
+            pass: process.env.MAILTRAP_PASSWORD,
+            },
+            });
+
+        const mailOptions = {
+            from: 'anything@fake.com',
+            to: user.username,
+            subject: 'Verification token for your password re-creation',
+            text: `please click on the link http://localhost:3000/todo-app/api/reset/${resetPasswordToken}`,
+            };
+    await transport.sendMail(mailOptions)
+    res.status(200).json({message:'please check your registered email'})
+
+    } catch (error) {
+        console.log(error.message)
+        res.status.json(error.message)
+    }  
+})
+
+// Route to reset the password
+router.post('/reset/:resetPasswordToken', async function(req,res){
+    const resetPasswordToken = req.params.resetPasswordToken
+    if(!resetPasswordToken){
+        return res.status(400).json({error:'Unauthorized'})
+    }
+
+    const requiredBody = z.object({
+        password: z.string().min(3, 'too small password')
+    })
+    const zodResponse = requiredBody.safeParse(req.body);
+    if (zodResponse.success === false) {
+        return res.status(400).json({ issues: zodResponse.error.issues[0].message });
+    }
+
+    const password = zodResponse.data.password
+   
+    try {
+        const user = await User.findOne({resetPasswordToken:resetPasswordToken, resetPasswordExpiry: {$gt: Date.now()}})
+        if(!user){
+            return res.status(404).json({error:'Could not reset'})
+        }
+
+
+        user.password = password
+        user.resetPasswordToken = undefined
+        user.resetPasswordExpiry = undefined
+        await user.save()                       // hook for password hashing will run here
+
+        res.status(200).json({message:'Password reset successfully', user})
+
+    } catch (error) {
+        console.log(error.message)
+        res.status(404).json({error:error.message})
+    }
 })
 
 export default router

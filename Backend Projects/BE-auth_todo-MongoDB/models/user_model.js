@@ -7,7 +7,10 @@ const userSchema = new mongoose.Schema({
     password: {type: String, required: true},
     verificationToken:{type: String},
     expiresIn:{type: Date, expires: 0},
-    isVerified:{type:Boolean, default:false}
+    isVerified:{type:Boolean, default:false},
+    
+    resetPasswordToken: {type:String},
+    resetPasswordExpiry: {type: Date}
 })
 
 // Hook before saving a user, hash the password
