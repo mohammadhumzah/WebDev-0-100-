@@ -1,0 +1,16 @@
+import mongoose from "mongoose";
+const ObjectId = mongoose.Schema.Types.ObjectId
+
+const courseSchema = new mongoose.Schema({
+    title: {type:String, required:true},
+    description: String,
+    price: {type: Number, default: 0},
+    imageUrl: String,
+    creatorId: {ObjectId, ref:'Admin'}             // coming from admin _id
+})
+
+courseSchema.index({creatorId:1})
+
+const Course = mongoose.model('Course', courseSchema )
+
+export default Course

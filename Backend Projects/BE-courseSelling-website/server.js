@@ -12,13 +12,12 @@ app.use(express.json())
 app.use(cookieParser())
 
 app.use('/api/v1/user', userRouter)
-app.use('/api/v1/courses', courseRouter)
+app.use('/api/v1/course', courseRouter)
 app.use('/api/v1/admin', adminRouter)
 
 await connectDB()
 console.log('---Now we can start server----')
  
-
 app.listen(process.env.PORT, () => {
     console.log(`App listening at http://localhost:${process.env.PORT}`)
 })

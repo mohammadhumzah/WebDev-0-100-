@@ -1,3 +1,4 @@
+import User from "../models/user_model.js"
 
 async function registerUser(req,res){
 
