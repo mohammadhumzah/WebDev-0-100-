@@ -3,7 +3,7 @@ import { buyCourse, previewAllCourses } from '../controllers/course_controller.j
 
 const courseRouter = express.Router()
 
-courseRouter.post('/buy', buyCourse )
+courseRouter.post('/buy', userAuth, buyCourse )
 courseRouter.get('/preview', previewAllCourses)
 
 export default courseRouter

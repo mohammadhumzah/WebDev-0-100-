@@ -1,10 +1,78 @@
-import Admin from "../models/admin_model"
+import Admin from "../models/admin_model.js"
+import { adminAuth } from "../middlewares/admin_auth.js"    
+import z from 'zod'
+import bcrypt from 'bcrypt'
+import jwt from 'jsonwebtoken'
 
 async function adminSignup(req,res){
+    const reqBody = z.object({
+        username: z.string('Not a string').trim().min(4, 'too small'),
+        password: z.string('Not a string').trim().min(4, 'too small')
+    })
 
+    const zodResponse = reqBody.safeParse(req.body);
+    if (zodResponse.success === false) {
+        return res.status(400).json({ Error: zodResponse.error.issues[0].message });
+        }
+    
+    const {username,password} = zodResponse.data
+
+    try {
+        const existingAdmin = await Admin.findOne({ username });
+        if (existingAdmin) {
+            return res.status(409).json({ error: 'Admin already exists' });
+        }
+
+        const admin = await Admin.create({
+                username: username,
+                password: password
+                });
+        console.log(admin);
+
+        res.status(201).json({message:'Signed up successfully'})
+    }    
+    catch (error) {
+        console.log(error.message)
+        res.status(500).json({error: 'Could not sign-up'})
+    }
 }
 
 async function adminLogin(req,res){
+    const requiredBody = z.object({
+                username: z.string().min(8),
+                password: z.string()
+    })
+
+    const zodResponse = requiredBody.safeParse(req.body)
+    if(zodResponse.success === false){
+        return res.status(400).json({error:zodResponse.error})
+    }
+
+    const{username,password} = zodResponse.data
+
+    try {
+         const admin = await Admin.findOne({username:username})
+         if(!admin){
+            return res.status(404).json({error:'Admin doesnt exist'})}
+
+         const isOk = await bcrypt.compare(password, admin.password)
+         console.log(isOk)
+         if(!isOk){
+            return res.status(400).json({error:'Invalid username or password'})
+         }
+         
+         const token = jwt.sign({adminId:admin._id}, process.env.JWT_SECRET, { expiresIn: '20m' })
+         const cookieOptions= {
+            httpOnly: true,
+            secure:true,
+            maxAge: 20 * 60 * 1000
+         }
+         res.cookie("token", token, cookieOptions)
+         res.status(200).json({message: 'Signed in successfully', token: token})
+    } catch (error) {
+        console.log(error.message)
+        return res.status(500).json({error:'Could not signin'})
+    }
 
 }
 
