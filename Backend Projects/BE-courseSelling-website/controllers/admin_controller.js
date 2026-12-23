@@ -1,5 +1,5 @@
 import Admin from "../models/admin_model.js"
-import { adminAuth } from "../middlewares/admin_auth.js"    
+import Course from "../models/course_model.js"
 import z from 'zod'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
@@ -77,7 +77,35 @@ async function adminLogin(req,res){
 }
 
 async function createCourse(req,res){
+    const creatorId = req.admin.adminId
+    const reqBody = z.object({
+        title: z.string().trim().min(3, 'Too small'),
+        description: z.string().min(50).optional(),
+        price: z.number().optional(),
+        imageUrl: z.string().optional()
+        })
 
+    const zodResponse = reqBody.safeParse(req.body)
+    if(zodResponse.success === false){
+        return res.status(400).json({error: zodResponse.error.issues[0].message})       // issues is an array of objects whose first objet has message key
+    }
+
+    const {title,description,price,imageUrl} = zodResponse.data
+    try {
+        const course = await Course.create({
+        title: title,
+        description:description,
+        price:price,
+        imageUrl:imageUrl,
+        creatorId: creatorId
+
+    })
+        res.status(201).json({message:'Course Added Successfully', Title: course.title})
+    } catch (error) {
+        console.log(error.message)
+        res.status(500).json({error: 'could not create that'})
+    }
+    
 }
 
 async function deleteCourse(req,res){
