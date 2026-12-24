@@ -22,7 +22,7 @@ async function buyCourse(req,res){
 
 async function previewAllCourses(req,res){
     try {
-         const courses = await Course.find()
+         const courses = await Course.find({ isDeleted: {$ne: true} })
          res.status(200).json(courses)
     } catch (error) {
         console.log(error.message)

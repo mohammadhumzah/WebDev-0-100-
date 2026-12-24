@@ -76,6 +76,16 @@ async function adminLogin(req,res){
 
 }
 
+async function adminCourses(req,res) {
+    try {
+        const courses = await Course.find({creatorId:req.admin.adminId, isDeleted:true})
+        res.status(200).json(courses)           // if [] then on frontend show it courses.length === 0 then 'you havent created any courses'
+    } catch (error) {
+        console.log(error.message)
+        res.status(500).json({error:'Could not get that'})
+    }
+}
+
 async function createCourse(req,res){
     const creatorId = req.admin.adminId
     const reqBody = z.object({
@@ -90,9 +100,9 @@ async function createCourse(req,res){
         return res.status(400).json({error: zodResponse.error.issues[0].message})       // issues is an array of objects whose first objet has message key
     }
 
-    const {title,description,price,imageUrl} = zodResponse.data
+    const {title,description,price,imageUrl} = zodResponse.data                        
     try {
-        const course = await Course.create({
+        const course = await Course.create({        // or COULD HAVE await Course.create(zodResponse.data) would created course from only the inputs that client had provided and zod had passed, so imageurl:undefined or price would have default value of 0 in schema.
         title: title,
         description:description,
         price:price,
@@ -109,12 +119,44 @@ async function createCourse(req,res){
 }
 
 async function deleteCourse(req,res){
-
+    try {
+       const course = await Course.findOneAndUpdate(
+            {creatorId:req.admin.adminId, _id: req.params.id},
+            {isDeleted:true} 
+        )
+        res.status(200).json({message: 'Course deleted successfully'})
+    } catch (error) {
+        console.log(error.message)
+        res.status(500).json({error:'Could not delete please try again'})
+    }
 }
 
 async function editContent(req,res) {
 
+        const reqBody = z.object({
+                title: z.string().trim().min(3, 'Too small').optional(),
+                description: z.string().min(50).optional(),
+                price: z.number().optional(),
+                imageUrl: z.string().optional()
+                })
+        
+            const zodResponse = reqBody.safeParse(req.body)
+            if(zodResponse.success === false){
+                return res.status(400).json({error: zodResponse.error.issues[0].message})       // issues is an array of objects whose first object has message key
+            }
+
+        try {
+            const course = await Course.findOneAndUpdate(
+                {creatorId: req.admin.adminId, _id: req.params.id},
+                zodResponse.data,
+                {runValidators:true, returnDocument:"after"}
+            )
+            res.status(200).json({UpdatedCourse: course})
+        } catch (error) {
+            console.log(error.message)
+            res.status(500).json({error:'Could not update'})
+        }
 }
 
 
-export {adminLogin, adminSignup, createCourse, deleteCourse, editContent}
+export {adminLogin, adminSignup, createCourse, deleteCourse, editContent, adminCourses}

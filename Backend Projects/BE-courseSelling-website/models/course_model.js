@@ -6,7 +6,8 @@ const courseSchema = new mongoose.Schema({
     description: String,
     price: {type: Number, default: 0},
     imageUrl: String,
-    creatorId: {type: ObjectId, ref:'Admin'}             // coming from admin _id
+    creatorId: {type: ObjectId, ref:'Admin'} ,            // coming from admin _id
+    isDeleted:{type:Boolean, default: false}
 })
 
 courseSchema.index({creatorId:1})
