@@ -5,7 +5,7 @@ import z from 'zod'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 
-async function registerUser(req,res){
+async function registerUser(req,res,next){
     const reqBody = z.object({
         username: z.string('Not a string').trim().min(4, 'too small'),
         password: z.string('Not a string').trim().min(4, 'too small')
@@ -32,13 +32,12 @@ async function registerUser(req,res){
         res.status(201).json({message:'Signed up successfully'})
     }    
     catch (error) {
-        console.log(error.message)
-        res.status(500).json({error: 'Could not sign-up'})
+        next(error)
     }
 
 }
 
-async function loginUser(req,res){
+async function loginUser(req,res,next){
     const requiredBody = z.object({
                 username: z.string().min(8),
                 password: z.string()
@@ -70,21 +69,25 @@ async function loginUser(req,res){
          res.cookie("token", token, cookieOptions)
          res.status(200).json({message: 'Signed in successfully', token: token})
     } catch (error) {
-        console.log(error.message)
-        return res.status(500).json({error:'Could not signin'})
+        next(error)
     }
 
 }
 
-async function userPurchases(req,res){
+async function userPurchases(req,res,next){
    
     try {
         const userCourses = await Purchase.find({userId:req.user.userId}).populate('courseId')
         res.status(200).json(userCourses)
     } catch (error) {
-        console.log(error.message)
-        res.status(500).json('Please try again')
+        next(error)
     }
 }
 
-export { registerUser, loginUser, userPurchases }
+// Error Handling Middleware
+function errorMiddleware(error,req,res,next){
+    console.log(error.message)
+    res.status(error.status || 500).json({error: error.status = 500 ? 'Something went wrong' : error.message})
+}
+
+export { registerUser, loginUser, userPurchases, errorMiddleware }

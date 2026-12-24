@@ -1,9 +1,11 @@
 import { rateLimit } from "express-rate-limit"
+
 let userRequests = {}
 
 setInterval( () => {
     userRequests = {}
 }, 1000)
+
 
 async function rateLimitChecker(req,res,next){
 
@@ -27,6 +29,7 @@ async function rateLimitChecker(req,res,next){
         res.status(500).json('Rate limiter failure')
     }
 }
+
 
 const authLimitChecker = rateLimit({
      windowMs: 15 * 60 * 1000, // 15 minutes
