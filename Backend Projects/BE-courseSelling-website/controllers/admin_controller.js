@@ -4,7 +4,7 @@ import z from 'zod'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 
-async function adminSignup(req,res){
+async function adminSignup(req,res,next){
     const reqBody = z.object({
         username: z.string('Not a string').trim().min(4, 'too small'),
         password: z.string('Not a string').trim().min(4, 'too small')
@@ -32,12 +32,11 @@ async function adminSignup(req,res){
         res.status(201).json({message:'Signed up successfully'})
     }    
     catch (error) {
-        console.log(error.message)
-        res.status(500).json({error: 'Could not sign-up'})
+        next(error)
     }
 }
 
-async function adminLogin(req,res){
+async function adminLogin(req,res,next){
     const requiredBody = z.object({
                 username: z.string().min(8),
                 password: z.string()
@@ -70,23 +69,21 @@ async function adminLogin(req,res){
          res.cookie("token", token, cookieOptions)
          res.status(200).json({message: 'Signed in successfully', token: token})
     } catch (error) {
-        console.log(error.message)
-        return res.status(500).json({error:'Could not signin'})
+       next(error)
     }
 
 }
 
-async function adminCourses(req,res) {
+async function adminCourses(req,res,next) {
     try {
         const courses = await Course.find({creatorId:req.admin.adminId, isDeleted:true})
         res.status(200).json(courses)           // if [] then on frontend show it courses.length === 0 then 'you havent created any courses'
     } catch (error) {
-        console.log(error.message)
-        res.status(500).json({error:'Could not get that'})
+        next(error)
     }
 }
 
-async function createCourse(req,res){
+async function createCourse(req,res,next){
     const creatorId = req.admin.adminId
     const reqBody = z.object({
         title: z.string().trim().min(3, 'Too small'),
@@ -112,13 +109,12 @@ async function createCourse(req,res){
     })
         res.status(201).json({message:'Course Added Successfully', Title: course.title})
     } catch (error) {
-        console.log(error.message)
-        res.status(500).json({error: 'could not create that'})
+        next(error)
     }
     
 }
 
-async function deleteCourse(req,res){
+async function deleteCourse(req,res,next){
     try {
        const course = await Course.findOneAndUpdate(
             {creatorId:req.admin.adminId, _id: req.params.id},
@@ -126,12 +122,11 @@ async function deleteCourse(req,res){
         )
         res.status(200).json({message: 'Course deleted successfully'})
     } catch (error) {
-        console.log(error.message)
-        res.status(500).json({error:'Could not delete please try again'})
+        next(error)
     }
 }
 
-async function editContent(req,res) {
+async function editContent(req,res, next) {
 
         const reqBody = z.object({
                 title: z.string().trim().min(3, 'Too small').optional(),
@@ -153,10 +148,14 @@ async function editContent(req,res) {
             )
             res.status(200).json({UpdatedCourse: course})
         } catch (error) {
-            console.log(error.message)
-            res.status(500).json({error:'Could not update'})
+            next(error)
         }
 }
 
+// Error Handling Middleware
+function adminErrorMiddleware(error,req,res,next){
+    console.log(error.message)
+    res.status(error.status || 500).json({error: error.status = 500 ? 'Something went wrong' : error.message})
+}
 
-export {adminLogin, adminSignup, createCourse, deleteCourse, editContent, adminCourses}
+export {adminLogin, adminSignup, createCourse, deleteCourse, editContent, adminCourses, adminErrorMiddleware}
