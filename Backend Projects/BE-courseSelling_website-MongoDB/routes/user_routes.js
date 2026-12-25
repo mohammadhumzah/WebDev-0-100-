@@ -11,4 +11,4 @@ userRouter.get('/purchases', userAuth, rateLimitChecker, userPurchases)
 
 userRouter.use(errorMiddleware)
 
-export default userRouter
+export default userRouter   

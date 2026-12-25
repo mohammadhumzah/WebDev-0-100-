@@ -30,7 +30,6 @@ async function rateLimitChecker(req,res,next){
     }
 }
 
-
 const authLimitChecker = rateLimit({
      windowMs: 15 * 60 * 1000, // 15 minutes
      limit: 10                 // per IP signup and signin share this, then 429

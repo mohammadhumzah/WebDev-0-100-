@@ -8,7 +8,7 @@ const purchaseSchema = new mongoose.Schema({
     userId: {type: ObjectId, ref: 'User'}
 })
 
-purchaseSchema.index({userId: 1, courseId:1}, {unique:true})
+purchaseSchema.index({userId: 1, courseId:1}, {unique:true})        // No user is allowed to have same course twice, throws 11000
 
 const Purchase = mongoose.model('Purchase', purchaseSchema)
 
