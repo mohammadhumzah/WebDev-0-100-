@@ -7,7 +7,7 @@ async function userAuth(req,res,next){
     }
 
     try {
-        const payload = await jwt.verify(token, process.env.JWT_SECRET)
+        const payload = await jwt.verify(token, process.env.JWT_USER_SECRET)
         req.user = payload                                      // expected to have _id of user as req.user = {userId:'6b2bf7e11aa5cf56'}
         console.log(req.user)
         next()

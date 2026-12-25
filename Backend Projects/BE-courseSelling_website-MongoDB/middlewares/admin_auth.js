@@ -7,7 +7,7 @@ async function adminAuth(req,res,next){
     }
 
     try {
-        const payload = await jwt.verify(token, process.env.JWT_SECRET)
+        const payload = await jwt.verify(token, process.env.JWT_ADMIN_SECRET)
         req.admin = payload                                      // expected to have _id of admin as req.admin = {adminId:'6b2bf7e11aa5cf56'}
         console.log('req.admin has:',req.admin)
         next()

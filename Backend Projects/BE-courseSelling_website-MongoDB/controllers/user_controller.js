@@ -60,7 +60,7 @@ async function loginUser(req,res,next){
             return res.status(400).json({error:'Invalid username or password'})
          }
          
-         const token = jwt.sign({userId:user._id}, process.env.JWT_SECRET, { expiresIn: '10m' })
+         const token = jwt.sign({userId:user._id}, process.env.JWT_USER_SECRET, { expiresIn: '10m' })
          const cookieOptions= {
             httpOnly: true,
             secure:true,
