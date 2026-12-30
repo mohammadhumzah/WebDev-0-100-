@@ -11,9 +11,33 @@ const app = express()
 app.use(express.static("public"))
 app.use(cookieParser())
 
+// Tells jose where to download from the googles public key required for verifying jwt
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"))
 const users = []
 
+// Middleware auth function for my own app
+function auth(req,res,next){
+        const token = req.cookies.loginToken
+        if(!token){
+            return res.status(401).json({error: 'You are not authorized'})
+        }
+
+        try {
+            const payload = jwt.verify(token, JWT_SECRET)
+            req.user = payload
+            // {
+//          googleSub: '108234567890123456789',
+//             iat: 1767092340
+//            }
+
+            console.log(req.user)
+            next()
+        } catch (error) {
+            return res.status(401).json({error:'Unauthorized'})
+        }
+}
+
+// Common function call for signin and signup
 function startGoogle(intent){
 
     return function (req,res) {
@@ -39,53 +63,85 @@ function startGoogle(intent){
 app.get('/signup', startGoogle('signup'))
 app.get('/signin', startGoogle('signin'))
 
-app.get('/auth/google/callback', async function(req,res){
+// Callback
+app.get('/auth/google/callback', async function(req, res) {
+    // Look for state and code in the URL
+    const { state, code } = req.query;
 
-    const state = req.query.state
-    const code = req.query.code
-
-    if( state !== req.cookies.oauth_state){
-        return res.status(403).json('Invalid state')
+    if (!state || state !== req.cookies.oauth_state) {
+        return res.status(403).json({ error: 'Invalid or missing OAuth state' });
     }
-    res.clearCookie('oauth_state')
+
+    if (!code) {
+        return res.status(400).json({ error: 'Missing authorization code' });
+    }
 
     try {
-        // Exchange code for token
-        const response = await axios.post("https://oauth2.googleapis.com/token", 
-                                    new URLSearchParams({
-                                        grant_type: 'authorization_code',
-                                        code: code,
-                                        client_id: process.env.GOOGLE_CLIENT_ID,
-                                        client_secret: process.env.GOOGLE_CLIENT_SECRET,
-                                        redirect_uri: process.env.GOOGLE_REDIRECT_URI
-                                    }))
-        const accessToken = response.data.access_token
-        console.log('Access token =', accessToken)                       
-        const token = response.data.id_token 
-        console.log('id_token extracted from response.data is', token)  
+        const response = await axios.post(
+            'https://oauth2.googleapis.com/token',
+            new URLSearchParams({
+                grant_type: 'authorization_code',
+                code,
+                client_id: process.env.GOOGLE_CLIENT_ID,
+                client_secret: process.env.GOOGLE_CLIENT_SECRET,
+                redirect_uri: process.env.GOOGLE_REDIRECT_URI,
+            })
+        );
 
-        // JWT Verify the token that was sent by google to decode information
-        // JOSE return an object which that contains payload so have to destructure it. { {payload: {sub:8484, email:hdhd }} }
-        const {payload} = await jwtVerify(token, JWKS, {
-            issuer: "https://accounts.google.com",          // Google made it
-            audience: process.env.GOOGLE_CLIENT_ID,         // made for YOUR app
-        } )
-        console.log(payload)
+        const accessToken = response.data.access_token;
+        console.log('Access token =', accessToken);
+        const token = response.data.id_token;
+        console.log('id_token extracted from response.data is', token);
 
-        // Create user in your own database
+        //Jose returns an object which contains another object called payload so needs to be unwrapped 
+        const { payload } = await jwtVerify(token, JWKS, {
+            issuer: 'https://accounts.google.com',
+            audience: process.env.GOOGLE_CLIENT_ID,
+        });
+        console.log(payload);
 
-        users.push({email: payload.email, id: payload.sub})
-        console.log(users)
-                             
-    } 
-    catch (error) {
-        console.log(error.response.message)
-        res.status(500).json({error: error.response.message}) 
+        const intent = req.cookies.oauth_intent;
+
+        if (intent === 'signup') {
+            const exists = users.find(u => u.googleSub === payload.sub);
+            if (exists) {
+                return res.status(409).json({ error: 'Account already exists. Please sign in.' });
+            }
+
+            users.push({ id: crypto.randomUUID(), email: payload.email, googleSub: payload.sub });
+            console.log(users);
+            return res.status(201).json({ message: 'Account created' });
+        }
+
+        if (intent === 'signin') {
+            const user = users.find(u => u.googleSub === payload.sub);
+            if (!user) {
+                return res.status(404).json({ error: 'Account not found. Please sign up first.' });
+            }
+
+            const loginToken = jwt.sign({ googleSub: user.googleSub }, JWT_SECRET);
+            res.cookie('loginToken', loginToken);
+            return res.status(200).json({ message: 'Logged in successfully' });
+        }
+
+        return res.status(400).json({ error: 'Invalid or missing OAuth intent' });
+
+    } catch (error) {
+        console.error('OAuth callback error:', error.response?.data || error.message);
+
+        return res.status(500).json({ error: 'Authentication failed' });
     }
-    
+});
+
+// Own app route
+app.get('/me',auth, async function(req,res){
+    const user = users.find(u => req.user.googleSub === u.googleSub)
+    if(!user){
+        return res.status(404).json({error:'Could not find that'})
+    }
+
+    res.status(200).json(user)
 })
-
-
 
 
 app.listen(3000, () => {
